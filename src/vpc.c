@@ -55,26 +55,25 @@
 #include <limits.h>
 
 #include <gsl/gsl_statistics.h>
+#include <gsl/gsl_math.h>
 
 /* rename() fails on Windows if the target exists, so replace explicitly.
  * Returns 0 on success like rename(). */
-#ifdef _WIN32
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#include <windows.h>
-#define VPC_RENAME(from, to) \
-	(MoveFileExA((from), (to), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) ? 0 : -1)
-#else
-#define VPC_RENAME(from, to) rename((from), (to))
-#endif
+static inline int vpc_rename_unlink_first(const char *from, const char *to) 
+{
+    remove(to);
+    return rename(from, to);
+}
 
 /* forward declaration (defined at the bottom of this file) */
 void pmx_vpc_clean(const OPENPMX* const openpmx, const char* name);
 
 /* x value paired with the index o of the observation it belongs to, so a
  * stratum can be sorted by x while remembering the original observation */
-typedef struct { double x; int o; } VPC_XO;
+typedef struct { 
+	double x; 
+	int o; 
+} VPC_XO;
 
 /* qsort comparator for doubles, ascending. (x > y) - (x < y) avoids the
  * overflow/NaN pitfalls of returning a subtraction */
@@ -196,7 +195,7 @@ static bool vpc_close(FILE* f)
  * readable by R and similar tools */
 static void vpc_num(FILE* out, const double v)
 {
-	if (isfinite(v))
+	if (gsl_finite(v))
 		fprintf(out, " %.10g", v);
 	else
 		fprintf(out, " NA");
@@ -239,7 +238,7 @@ static void vpc_percentiles(const double* const val,
 		int m = 0;
 		for (int j = start[g]; j < start[g + 1]; j++) {
 			let v = val[order[j]];
-			if (isfinite(v))
+			if (gsl_finite(v))
 				buf[m++] = v;
 		}
 		if (m == 0) {
@@ -397,7 +396,7 @@ void pmx_vpc(OPENPMX* source, VPCCONFIG* const cfg)
 		let p = pred0[i];
 		let sv = (offs >= 0) ? *(const double*)(ptr + offs) : 0.;
 		/* drop records with missing/non-finite values */
-		if (!isfinite(dv) || !isfinite(x) || !isfinite(p) || !isfinite(sv))
+		if (!gsl_finite(dv) || !gsl_finite(x) || !gsl_finite(p) || !gsl_finite(sv))
 			continue;
 		/* the correction divides by (PRED - lbound), so PRED must be above it */
 		if (cfg->correction != VPC_NOCORRECTION && p <= cfg->lbound)
@@ -596,7 +595,7 @@ void pmx_vpc(OPENPMX* source, VPCCONFIG* const cfg)
 			int m = 0;
 			forcount(s, nsim) {
 				let v = simpct[((size_t)s * nbin + g) * nprob + k];
-				if (isfinite(v))
+				if (gsl_finite(v))
 					buf[m++] = v;
 			}
 			double lo = NAN, med = NAN, hi = NAN;
@@ -624,7 +623,7 @@ void pmx_vpc(OPENPMX* source, VPCCONFIG* const cfg)
 		remove(tmppts);
 		fatal(0, "vpc error writing output\n");
 	}
-	if (VPC_RENAME(tmpout, fout_name) != 0 || VPC_RENAME(tmppts, fpts_name) != 0) {
+	if (vpc_rename_unlink_first(tmpout, fout_name) != 0 || vpc_rename_unlink_first(tmppts, fpts_name) != 0) {
 		remove(tmpout);
 		remove(tmppts);
 		fatal(0, "vpc cannot replace output files\n");
@@ -665,7 +664,7 @@ static void vpc_clean_file(const char* filename, const char* name)
 		remove(tmp);
 		return;
 	}
-	if (!vpc_close(fout) || VPC_RENAME(tmp, filename) != 0) {
+	if (!vpc_close(fout) || vpc_rename_unlink_first(tmp, filename) != 0) {
 		remove(tmp);
 		fatal(0, "cannot clean VPC file '%s'\n", filename);
 	}

@@ -15,6 +15,9 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+/// This file implements a function that allows likelihood profiling.
+/// It is available in openpmxtran as `profile()`.
+
 #include <float.h>
 #include <limits.h>
 #include <math.h>
@@ -35,9 +38,7 @@
 
 #include <gsl/gsl_roots.h>
 #include <gsl/gsl_cdf.h>
-
-/// This file implements a function that allows likelihood profiling.
-/// It is available in openpmxtran as `profile()`.
+#include <gsl/gsl_math.h>
 
 /*---------------------------------------------------------------------*/
 /* parameter access */
@@ -188,7 +189,7 @@ static void profile_evaluate(OPENPMX* const ret,
 							 PROFILECONFIG* const args)
 {
 	/* never estimate at a non-finite value, callers must check */
-	if (!isfinite(args->param.value))
+	if (!gsl_finite(args->param.value))
 		fatal(0, "%s: profile value %g is not finite\n", __func__, args->param.value);
 
 	/* modify the popmodel */
@@ -304,7 +305,7 @@ static bool profile_side(const OPENPMX* const source,
 
 	let left_value = *param_value(popmodel, &args->param, param_index(&args->param, source->data._offset1));
 	let right_value = args->param.value;
-	if (!isfinite(left_value) || !isfinite(right_value)) {
+	if (!gsl_finite(left_value) || !gsl_finite(right_value)) {
 		/* nothing is estimated and args->param.value is left as given */
 		warning(0, "%s: profile value %g or estimate %g not finite, no estimation done\n", 
 				__func__, right_value, left_value);
@@ -433,7 +434,7 @@ OPENPMX pmx_profile(const OPENPMX* const source, PROFILECONFIG* const args)
 
 	/* check that value is valid */
 	let value = *param_value(&popmodel, &args->param, param_index(&args->param, source->data._offset1));
-	if (!isfinite(value)) {
+	if (!gsl_finite(value)) {
 		warning(stream, "%s: profile parameter not valid\n", __func__);
 		if (stream)
 			fclose(stream);
@@ -508,9 +509,9 @@ OPENPMX pmx_profile(const OPENPMX* const source, PROFILECONFIG* const args)
 	var lower = args->param.lower;
 	var upper = args->param.upper;
 	if (args->nextra && 
-		isfinite(lower) && 
-		isfinite(value) && 
-		isfinite(upper)) {
+		gsl_finite(lower) && 
+		gsl_finite(value) && 
+		gsl_finite(upper)) {
 		let logscale = (args->param.type == PARAM_OMEGA || args->param.type == PARAM_SIGMA) && 
 						(lower > 0. && upper > 0.);
 		if (logscale) {
@@ -560,7 +561,7 @@ OPENPMX pmx_profile_add(const OPENPMX* const source, PROFILECONFIG* const args)
 	if (errctx.len)
 		fatal(0, "%s: %s", __func__, errctx.errmsg);
 
-	if (!isfinite(args->param.value)) {
+	if (!gsl_finite(args->param.value)) {
 		warning(0, "%s: profile value %g not finite, no estimation done\n", 
 				__func__, args->param.value);
 		return (OPENPMX){ 0 };

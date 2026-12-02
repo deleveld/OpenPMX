@@ -41,12 +41,11 @@ A free-to-use install of a stable release is available at [OpenPMX online free](
 - Few dependencies: [gcc](https://gcc.gnu.org/), [GSL](https://www.gnu.org/software/gsl/), graphics uses [R](https://www.r-project.org/)
  
 ### New features 0.1.8
-- Script `openpmx` replaced with an executable file
 - NPDE calculation via `npde();` and plotting added to graphics.R
 - VPC calculation via `vpc();` and plotting added to graphics.R
 - NPDE and VPC share previous simulation results
 - Simulation with multiple repeats shows progress
-- Calculation of CWRES and IWRES
+- Calculation of CWRES and IWRES after estimation
 - If a likelihood profile is missing the upper and lower bounds then they are inferred from parameter limits
 
 ### New features 0.1.7
@@ -151,8 +150,8 @@ This is used in code for a TCI dosing controller. See the functions `pmx_advan_t
 
 # Wish-list / TODO
 - Make example showing how estimation of categorical variables is possible.
-- Calculate NPDE.
-- Generate VPCs.
+- Suggestions?
+- Version to version regression tests.
 
 # Philosophy
 - Do one thing and do it well.

@@ -19,18 +19,13 @@
 #include <stdlib.h>
 #include <stddef.h>
 #include <assert.h>
-//#define _GNU_SOURCE
-//#include <fenv.h>
 #include "openpmx.h"
 
-#define OPENPMXTRAN_DEFAULT_FILENAME \
-"schnider.gr"
-
-/* begin OPENPMXTRAN_DATA_ARRAY */
 typedef struct RECORD {
 	double ID, TIME, DV, AMT, RATE, EVID, AGE, WT, HT, M1F2, A1V2;
 } RECORD;
-RECORD OPENPMXTRAN_DATA_NAME[] = {
+
+RECORD data[] = {
 	{	1,0,0,92.60001,342.963,4,34,46.3,157.5,2,1	},
 	{	1,2.11,3.62,0,0,0,34,46.3,157.5,2,1	},
 	{	1,4.01,1.33,0,0,0,34,46.3,157.5,2,1	},
@@ -1135,8 +1130,6 @@ RECORD OPENPMXTRAN_DATA_NAME[] = {
 	{	24,614.5,0.104,0,0,0,75,44.4,154.9,2,1	},
 };
 
-/* end OPENPMXTRAN_DATA_ARRAY */
-
 /* include sources directly instead of linking to library */
 #include "dataconfig/dataconfig.c"
 #include "advan/advan.c"
@@ -1155,7 +1148,6 @@ RECORD OPENPMXTRAN_DATA_NAME[] = {
 #include "stage1.c"
 #include "scatter.c"
 #include "estimate.c"
-#include "covariance.c"
 #include "predict.c"
 #include "checkout.c"
 #include "encode.c"
@@ -1164,14 +1156,12 @@ RECORD OPENPMXTRAN_DATA_NAME[] = {
 #include "utils/errctx.c"
 
 typedef struct IMODEL {
-/* begin OPENPMXTRAN_IMODEL_FIELDS_DECLARE */
 	double V1;
 	double V2;
 	double V3;
 	double CL;
 	double Q2;
 	double Q3;
-/* end OPENPMXTRAN_IMODEL_FIELDS_DECLARE */
 } IMODEL;
 
 static void imodel_init(IMODEL* const _imodel,
@@ -1182,31 +1172,8 @@ static void imodel_init(IMODEL* const _imodel,
 	const double* _eta = _popparam->eta;
 	const RECORD* const _record = _advanstate->current.record;
 
-	/* allow access to RECORD fields */
-	const double ID = _record->ID;
-	(void)ID;
-	const double TIME = _record->TIME;
-	(void)TIME;
-	const double DV = _record->DV;
-	(void)DV;
-	const double AMT = _record->AMT;
-	(void)AMT;
-	const double RATE = _record->RATE;
-	(void)RATE;
-	const double EVID = _record->EVID;
-	(void)EVID;
-	const double AGE = _record->AGE;
-	(void)AGE;
 	const double WT = _record->WT;
-	(void)WT;
-	const double HT = _record->HT;
-	(void)HT;
-	const double M1F2 = _record->M1F2;
-	(void)M1F2;
-	const double A1V2 = _record->A1V2;
-	(void)A1V2;
 
-	/* declare and set IMODEL fields */
 	double V1 = _imodel->V1;
 	double V2 = _imodel->V2;
 	double V3 = _imodel->V3;
@@ -1224,7 +1191,6 @@ static void imodel_init(IMODEL* const _imodel,
 #define INITTIME(t) 	pmx_advan_inittime(_advanstate, (t))
 #define A_0(i,v) 		pmx_advan_state_init(_advanstate, (i)-1, (v))
 
-/* begin user code to init the IMODEL */
 	const double SIZE = WT/70.;
 	V1 = THETA(1) * SIZE * exp(ETA(1));
 	V2 = THETA(2) * SIZE * exp(ETA(2));
@@ -1232,7 +1198,6 @@ static void imodel_init(IMODEL* const _imodel,
 	CL = THETA(4) * pow(SIZE, 0.75) * exp(ETA(4));
 	Q2 = THETA(5) * pow(SIZE, 0.75) * exp(ETA(5));
 	Q3 = THETA(6) * pow(SIZE, 0.75) * exp(ETA(6));
-/* end user code to init the IMODEL */
 
 #undef THETA
 #undef ETA
@@ -1258,78 +1223,6 @@ typedef struct PREDICTVARS {
 	double IPRED;
 } PREDICTVARS;
 
-static void imodel_diffeqn(double _dadt[],
-						   const IMODEL* const _imodel,
-						   const RECORD* const _record,
-						   const double* const _state,
-						   const POPPARAM* const _popparam,
-						   const double T)
-{
-	const double* const _theta = _popparam->theta;
-	const double* const _eta = _popparam->eta;
-	(void)_record;
-	(void)_theta;
-	(void)_eta;
-	(void)_state;
-	(void)T;
-
-	/* allow access to RECORD fields */
-	const double ID = _record->ID;
-	(void)ID;
-	const double TIME = _record->TIME;
-	(void)TIME;
-	const double DV = _record->DV;
-	(void)DV;
-	const double AMT = _record->AMT;
-	(void)AMT;
-	const double RATE = _record->RATE;
-	(void)RATE;
-	const double EVID = _record->EVID;
-	(void)EVID;
-	const double AGE = _record->AGE;
-	(void)AGE;
-	const double WT = _record->WT;
-	(void)WT;
-	const double HT = _record->HT;
-	(void)HT;
-	const double M1F2 = _record->M1F2;
-	(void)M1F2;
-	const double A1V2 = _record->A1V2;
-	(void)A1V2;
-
-	/* declare IMODEL fields */
-	const double V1 = _imodel->V1;
-	(void)V1;
-	const double V2 = _imodel->V2;
-	(void)V2;
-	const double V3 = _imodel->V3;
-	(void)V3;
-	const double CL = _imodel->CL;
-	(void)CL;
-	const double Q2 = _imodel->Q2;
-	(void)Q2;
-	const double Q3 = _imodel->Q3;
-	(void)Q3;
-
-#define THETA(i) 	((const double)_theta[i-1])
-#define ETA(i) 	((const double)_eta[i-1])
-#define STATE(i) 	((const double)_state[i-1])
-#define A(i) 		((const double)_state[i-1])
-#define DADT(i) 	(_dadt[i-1])
-
-/* begin user code to do the differential equations */
-	(void)_dadt;
-	/* no $DIFFEQN code*/
-	exit(EXIT_FAILURE);
-/* end user code to do the differential equations */
-
-#undef THETA
-#undef ETA
-#undef STATE
-#undef A
-#undef DADT
-}
-
 static PREDRES imodel_predict(const IMODEL* const _imodel,
 							 const PREDICTSTATE* const _predictstate,
 							 const double* const _err,
@@ -1342,62 +1235,16 @@ static PREDRES imodel_predict(const IMODEL* const _imodel,
 	(void) _record;
 	(void) _predparams;
 	double Y = NAN;
-
-	/* allow access to RECORD fields */
-	const double ID = _record->ID;
-	(void)ID;
-	const double TIME = _record->TIME;
-	(void)TIME;
-	const double DV = _record->DV;
-	(void)DV;
-	const double AMT = _record->AMT;
-	(void)AMT;
-	const double RATE = _record->RATE;
-	(void)RATE;
-	const double EVID = _record->EVID;
-	(void)EVID;
-	const double AGE = _record->AGE;
-	(void)AGE;
-	const double WT = _record->WT;
-	(void)WT;
-	const double HT = _record->HT;
-	(void)HT;
-	const double M1F2 = _record->M1F2;
-	(void)M1F2;
-	const double A1V2 = _record->A1V2;
-	(void)A1V2;
-
-	/* allow access to IMODEL fields */
-	const double V1 = _imodel->V1;
-	(void)V1;
-	const double V2 = _imodel->V2;
-	(void)V2;
-	const double V3 = _imodel->V3;
-	(void)V3;
-	const double CL = _imodel->CL;
-	(void)CL;
-	const double Q2 = _imodel->Q2;
-	(void)Q2;
-	const double Q3 = _imodel->Q3;
-	(void)Q3;
-
-	/* declare PREDICTVARS fields */
 	double IPRED;
 
-#define THETA(i) 	((const double)_theta[i-1])
-#define ETA(i) 	((const double)_popparam->eta[i-1])
-#define A(i) 		((const double)_state[i-1])
-#define ERR(i) 	((const double)_err[i-1])
-#define EPS(i) 	((const double)_err[i-1])
+	const double V1 = _imodel->V1;
 
-/* begin user code to do prediction, set Y and PREDICTVARS */
+#define A(i) 	((const double)_state[i-1])
+#define ERR(i) 	((const double)_err[i-1])
+
 	IPRED = A(1)/V1;
 	Y = IPRED*(1 + ERR(1));
-/* end user code to do prediction, set Y and PREDICTVARS */
 
-#undef THETA
-#undef ETA
-#undef STATE
 #undef A
 #undef ERR
 
@@ -1407,54 +1254,14 @@ static PREDRES imodel_predict(const IMODEL* const _imodel,
 	return (PREDRES) { .Y = Y };
 }
 
-static bool openpmxtran_data_preprocess_callback(RECORD* _record)
-{
-	/* set to remove this record from dataset analysis */
-	bool remove = false;
-
-	/* allow write access to RECORD fields */
-	double ID = _record->ID;
-	double TIME = _record->TIME;
-	double DV = _record->DV;
-	double AMT = _record->AMT;
-	double RATE = _record->RATE;
-	double EVID = _record->EVID;
-	double AGE = _record->AGE;
-	double WT = _record->WT;
-	double HT = _record->HT;
-	double M1F2 = _record->M1F2;
-	double A1V2 = _record->A1V2;
-
-	/* allow user to change data */
-	do {
-	/* no data preprocess */
-	} while (0);
-
-	/* write back RECORD fields */
-	_record->ID = ID;
-	_record->TIME = TIME;
-	_record->DV = DV;
-	_record->AMT = AMT;
-	_record->RATE = RATE;
-	_record->EVID = EVID;
-	_record->AGE = AGE;
-	_record->WT = WT;
-	_record->HT = HT;
-	_record->M1F2 = M1F2;
-	_record->A1V2 = A1V2;
-
-	return remove ? false : true;
-}
-
 static OPENPMX openpmx = (OPENPMX) {
-	.filename = OPENPMXTRAN_DEFAULT_FILENAME,
+	.filename = __FILE__,
 	.nthread = 0,
 	.data = 
-/* begin OPENPMXTRAN_DATA_CONFIG */
 	{
-		.writeable = OPENPMXTRAN_DATA_NAME,
-		.records = OPENPMXTRAN_DATA_NAME,
-		.nrecords = 1102,
+		.writeable = data,
+		.records = data,
+		.nrecords = sizeof(data) / sizeof(data[0]),
 		._offset1 = true,
 		.recordfields = {
 			.size = sizeof(RECORD),
@@ -1473,108 +1280,46 @@ static OPENPMX openpmx = (OPENPMX) {
 			},
 		},
 	},
-/* end OPENPMXTRAN_DATA_CONFIG */
 	.advan = {
 		.init = imodel_init,
 		.predict = imodel_predict,
-		.diffeqn = imodel_diffeqn,
+		.diffeqn = 0,
 		.imodelfields = {
 			.size = sizeof(IMODEL),
 			.field = {
-/* begin OPENPMXTRAN_IMODEL_FIELDINFO */
 				{ .name="V1", .offset = offsetof(IMODEL, V1) },
 				{ .name="V2", .offset = offsetof(IMODEL, V2) },
 				{ .name="V3", .offset = offsetof(IMODEL, V3) },
 				{ .name="CL", .offset = offsetof(IMODEL, CL) },
 				{ .name="Q2", .offset = offsetof(IMODEL, Q2) },
 				{ .name="Q3", .offset = offsetof(IMODEL, Q3) },
-/* end OPENPMXTRAN_IMODEL_FIELDINFO */
 			},
 		},
 		.predictfields = {
 			.size = sizeof(PREDICTVARS),
 			.field = {
-/* begin OPENPMXTRAN_PREDPARAMS_FIELDINFO */
 				{ .name="IPRED", .offset = offsetof(PREDICTVARS, IPRED) },
-/* end OPENPMXTRAN_PREDPARAMS_FIELDINFO */
 			},
 		},
-/* begin OPENPMXTRAN_ADVAN_INIT */
 		.method = pmx_advan_threecomp,
-//		.method = pmx_advan_eigen,
-//		.eigens = imodel_eigens,
-//			.nstate = 3
 		.firstonly = true,
-/* end OPENPMXTRAN_ADVAN_INIT */
 	},
 	.theta = {
-/* begin OPENPMXTRAN_THETA_INIT */
-	{   1,   4,   10,  ESTIMATE     },
-	{   5,   20,   50,  ESTIMATE     },
-	{   20,   100,   1000,  ESTIMATE     },
-	{   0.1,   2,   5,  ESTIMATE     },
-	{   0.1,   2,   5,  ESTIMATE     },
-	{   0.1,   1,   5,  ESTIMATE     },
-/* end OPENPMXTRAN_THETA_INIT */
+		{   1,   4,   10,  ESTIMATE     },
+		{   5,   20,   50,  ESTIMATE     },
+		{   20,   100,   1000,  ESTIMATE     },
+		{   0.1,   2,   5,  ESTIMATE     },
+		{   0.1,   2,   5,  ESTIMATE     },
+		{   0.1,   1,   5,  ESTIMATE     },
 	},
-	.omega = {
-/* begin OPENPMXTRAN_OMEGA_INIT */
-			{ OMEGA_DIAG, 6, { 0.1, 0.1, 0.1, 0.1, 0.1, 0.1 } },
-/* end OPENPMXTRAN_OMEGA_INIT */
-	},
-	.sigma = {
-/* begin OPENPMXTRAN_SIGMA_INIT */
-	0.1
-/* end OPENPMXTRAN_SIGMA_INIT */
-	},
+	.omega = { { OMEGA_DIAG, 6, { 0.1, 0.1, 0.1, 0.1, 0.1, 0.1 } }, },
+	.sigma = { 0.1 },
 };
-
-void estimate_config(ESTIMCONFIG* estimconfig)
-{
-	pmx_estimate(&openpmx, estimconfig);
-}
-#define estimate(...) pmx_estimate(&openpmx, &(ESTIMCONFIG){ __VA_ARGS__ })
-
-void predict(void)
-{
-	pmx_predict(&openpmx);
-}
-
-void predict_pred(void)
-{
-	pmx_predict_pred(&openpmx);
-}
-
-#define table(f, ...)	pmx_table(&openpmx, (f), &(TABLECONFIG){ __VA_ARGS__ })
-
-static void openpmxtran_data_preprocess(void)
-{
-	RECORD* data = openpmx.data.writeable;
-	const int nrecords = openpmx.data.nrecords;
-	int i = 0;
-	int n = 0;
-	for (i=0; i<nrecords; i++) {
-		RECORD r = data[i];
-		if (openpmxtran_data_preprocess_callback(&r)) {
-			data[n] = r;
-			++n;
-		}
-	}
-	for (i=n; i<nrecords; i++)
-		data[n].ID = NAN;
-}
-
-#include "encode.h"
-#include "pmxstate.h"
-#include "utils/c22.h"
 
 int main(void)
 {
-	/* do any preprocessing defined in the $DATA code */
-	openpmxtran_data_preprocess();
-//	feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
-
-	estimate();
+	ESTIMCONFIG config = { 0 };
+	pmx_estimate(&openpmx, &config);
 
 	pmx_release_state(&openpmx);
 	return EXIT_SUCCESS;

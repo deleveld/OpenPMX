@@ -37,7 +37,7 @@ typedef struct PMXSTATE {
 	gsl_rng* rng;
 } PMXSTATE;
 
-OPENPMX pmx_copy(const OPENPMX* const pmx);
+/* OPENPMX pmx_copy(const OPENPMX* const pmx); in openpmx.h */ 
 void pmx_copy_popparam(OPENPMX* dest, const OPENPMX* const src);
 void pmx_copy_model(OPENPMX* dest, const OPENPMX* const src);
 

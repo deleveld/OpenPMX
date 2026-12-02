@@ -33,7 +33,7 @@ enum {
  * used when writing the .ext file header in popmodel.c */
 static inline double omegafixed_encode(const OMEGAFIXED f)
 {
-	int v = -1.; 
+	double v = -1.; 
 	if (f == OMEGAFIXED_ESTIMATE)
 		v = 0.;
 	else if (f == OMEGAFIXED_FIXED)

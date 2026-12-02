@@ -71,6 +71,7 @@
 #include <gsl/gsl_statistics.h>
 #include <gsl/gsl_multifit.h>
 #include <gsl/gsl_eigen.h>
+#include <gsl/gsl_math.h>
 
 #define S_FLOOR_RELTOL 1e-7
 #define R_FLOOR_RELTOL 1e-5
@@ -92,8 +93,13 @@ static double encode_covariance_evaluate(ENCODE* const test,
 		.stage1_order = true,
 		.stage1_evaluate = true,
 	};
-	idata_cwres_free(idata); /* probably not necessary because we are doing covariance on a copy */
-	idata_iwres_free(idata); /* probably not necessary because we are doing covariance on a copy */
+
+	/* probably not necessary because we are doing covariance on a copy */
+	idata_cwres_free(idata); 
+	idata_iwres_free(idata); 
+	idata_npde_free(idata);
+
+	/* actually do the scatter */
 	scatter_threads(idata, advanfuncs, popmodel, nonzero, options, &scatteroptions, stage1_thread);
 
 	let objfn = idata_objfn(idata, omegainfo->omega_nonzero_lndet);
@@ -1053,7 +1059,7 @@ void pmx_covariance(OPENPMX* const source, COVARIANCECONFIG* const args)
 	covariance_args_resolve(args, &delta);
 	options.estimate.stage1 = args->stage1;
 
-	if (!isfinite(args->dobjfn) || args->dobjfn <= 0.) {
+	if (!gsl_finite(args->dobjfn) || args->dobjfn <= 0.) {
 		info(outstream, "error: invalid dobjfn (%g), covariance not calculated\n", args->dobjfn);
 		goto cleanup;
 	}

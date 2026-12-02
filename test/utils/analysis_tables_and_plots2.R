@@ -211,7 +211,7 @@
 			legend=c(basename, gname),
 			col=c("darkgrey", "black"),
 			lw=c(3,1),
-			bty="n", cex=par()$cex*0.85)
+			bty="n", cex=par()$cex*0.75)
 	}
 
 	mfrow <- c(2,3)
@@ -224,5 +224,10 @@
 		par(mfrow=mfrow, mar=c(4,4,1,0), oma=c(0,0,3,1), cex=1)
 		objfn_compare(validate, "Validate", gronmem, "OpenPMX")
 		runtime_compare(validate_ms, "Validate", gronmem_ms, "OpenPMX")
+	}
+	if (exists("nonmem_saem") && exists("nonmem")) {
+		par(mfrow=mfrow, mar=c(4,4,1,0), oma=c(0,0,3,1), cex=1)
+		objfn_compare(nonmem_saem, "NONMEM(SAEM)", nonmem, "NONMEM")
+		runtime_compare(nonmem_saem_ms, "NONMEM(SAEM)", nonmem_ms, "NONMEM")
 	}
 

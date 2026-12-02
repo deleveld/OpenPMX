@@ -554,11 +554,9 @@ failed:
 /// the population parameters from the filename of the destination
 /// OPENPMX object with a .ext extension added.
 /// - `.force=true,` The loaded population parameters are copied over
-/// those of the destinantion ignoring any mismatch in structure. The
-/// default is to exit the program if the structures differ.
+/// those of the destinantion ignoring any mismatch in structure. 
 /// - `.optional=true,` If reloading fails then the destination OPENPMX
-/// object is not modified and the program continues. The default
-/// behavior is to consider this a fatal error and the program exits.
+/// object is not modified and the program continues. 
 /// - `.silent=true,` Setting this supresses a message showing the
 /// structure of the newly loaded population parameters.
 

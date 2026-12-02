@@ -18,13 +18,7 @@
 /// This file implements at Target-Controlled-Infusion dose controller.
 
 #include <string.h>
-#ifdef OPENPMX_INSTALL_PLATFORM_msys2
-#include <float.h>
-#else
-#include <values.h>
-#endif
-#include <assert.h>
- 
+
 #include "advan/advan.h"
 #include "utils/c22.h"
 
@@ -40,6 +34,15 @@
 #include "advan/ministan/find_peak.c"
 #include "advan/ministan/cfg.c"
 
+/* fix for MSYS2 */
+#include "buildflags.h"
+#ifdef OPENPMX_INSTALL_PLATFORM_msys2
+#include <float.h>
+#else
+#include <values.h>
+#endif
+#include <assert.h>
+ 
 typedef struct TCICONTROL {
 	Config cfg;
 	const double max_rate;

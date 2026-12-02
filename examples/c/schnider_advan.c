@@ -198,7 +198,6 @@ int main(void)
 			.predict = imodel_predict,
 			.diffeqn = imodel_diffeqn,
 			.method = pmx_advan_diffeqn_libgsl,
-//			.firstonly = true,
 			.nstate = 3,
 		},
 		.theta = { },
@@ -210,7 +209,7 @@ int main(void)
 	let advanfuncs = advanfuncs_alloc(&openpmx.data, &openpmx.advan);
 	
 	/* get memory needed to iterate, and construct advancer */
-	ADVAN* advan = calloc(advanfuncs->advan_size, 1);	
+	ADVAN* advan = calloc(advanfuncs->advan_size, 1);
 	advanfuncs->construct(advan, advanfuncs);
 	/* scratch memory needed to iterate */
 	double errarray[OPENPMX_SIGMA_MAX] = { };
@@ -224,10 +223,11 @@ int main(void)
 		let predictstate = advan_advance(advan, &imodel, ptr, 0);
 		let yhat = predict(&imodel, &predictstate, errarray, &predictvars);
 		
-		printf("%f %f %f %f %f A1=%f A2=%f A3=%f\n", ptr->ID, ptr->TIME, ptr->DV, yhat.Y, predictvars.IPRED,
-													predictstate.state[0],
-													predictstate.state[1],
-													predictstate.state[2]);
+		printf("%f %f %f %f %f A1=%f A2=%f A3=%f\n", 
+				ptr->ID, ptr->TIME, ptr->DV, yhat.Y, predictvars.IPRED,
+				predictstate.state[0],
+				predictstate.state[1],
+				predictstate.state[2]);
 	}
 	advanfuncs->destruct(advan);
 	free(advan);

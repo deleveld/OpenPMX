@@ -161,14 +161,14 @@ int main(void)
 				  &popmodel,
 				  &omegainfo.nonzero,
 				  &options,
-				  0 /*scatteroptions*/);
+				  &(SCATTEROPTIONS){ 0 });
 
 	idata_predict_pred_thread(idata.individ,
 							  advanfuncs,
 							  &popmodel,
 							  0,
 							  &options,
-							  0 /*scatteroptions*/);
+							  &(SCATTEROPTIONS){ 0 });
 
 	forcount(i, idata.nindivid) {
 		let individ = &idata.individ[i];

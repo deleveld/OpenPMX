@@ -113,6 +113,7 @@
 #include "options.h"
 #include "pmxstate.h"
 #include "predict.h"
+#include "buildflags.h"
 #include "advan/advan.h"
 #include "bobyqa/bobyqa.h"
 #include "utils/c22.h"
@@ -126,8 +127,8 @@
 #include <limits.h>
 #include <math.h>
 #include <unistd.h>
- 
-#include "buildflags.h"
+
+#include <gsl/gsl_math.h>
  
 /*--------------------------------------------------------------------*/
  
@@ -195,8 +196,8 @@ static void update_best_imodel(STAGE2_PARAMS* const params)
 	const double objfn = popmodel->result.objfn;
 	bool improved = false;
  
-	if (isfinite(objfn) &&
-	    (!isfinite(best->result.objfn) || objfn < best->result.objfn)) {
+	if (gsl_finite(objfn) &&
+	    (!gsl_finite(best->result.objfn) || objfn < best->result.objfn)) {
 		*best = *popmodel;
 		idata_etas_copy(&params->best.etas, params->idata);
 		improved = true;
@@ -253,7 +254,7 @@ static double stage2_objfn(const long int _xlength,
 	update_best_imodel(params);
  
 	let f = popmodel->result.objfn;
-	return isfinite(f) ? f : (DBL_MAX / 2.);   /* or last finite objfn + big */	
+	return gsl_finite(f) ? f : (DBL_MAX / 2.);   /* or last finite objfn + big */	
 }
  
 /*--------------------------------------------------------------------*/
@@ -490,8 +491,9 @@ static void focei(STAGE2_PARAMS* const params)
 	 * getting at least nsig, halving until it is below 1e-8 */
 	var step_final = step_refine / 2.;
 	while (step_final >= 1e-8 &&
-		   converged_nsig(best, step_final) <= options->estimate.nsig)
+		   converged_nsig(best, step_final) <= options->estimate.nsig) {
 		step_final /= 2.;
+	}
 	info(params->outstream, "optim rho %g %g\n", step_refine, step_final);
  
 	if (neval > 1) {
@@ -523,7 +525,7 @@ static void test_initial_objfn(STAGE2_PARAMS* const params)
 		 get_timestamp(params),
 		 popmodel->result.neval,
 		 popmodel->result.objfn);
-	if (!isfinite(popmodel->result.objfn))
+	if (!gsl_finite(popmodel->result.objfn))
 		warning(params->outstream, "objective function not finite\n");
 	
 	/* save the popmodel, it shouldnt actually have been changed. It is 
@@ -685,6 +687,7 @@ static void estimate_popmodel(const char* filename,
 	idata_simerr_free(idata);
 	idata_cwres_free(idata);
 	idata_iwres_free(idata);
+	idata_npde_free(idata);
 	
 	/* if we are not changing the model (i.e. for simulation) then 
 	 * simulations remain valid */

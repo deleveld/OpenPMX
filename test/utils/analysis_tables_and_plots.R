@@ -11,11 +11,15 @@
 		i <- i + 1
 	}
 	if (exists("validate")) {
-		allmethods[[i]] <- list(data=validate, 	name="Validate",		col="lightgreen",	lw=5)
+		allmethods[[i]] <- list(data=validate, 		name="Validate",	col="lightgreen",	lw=1)
 		i <- i + 1
 	}
 	if (exists("gronmem_blq")) {
-		allmethods[[i]] <- list(data=gronmem_blq, 	name="OpenPMX(BLQ)",		col="blue",		lw=1)
+		allmethods[[i]] <- list(data=gronmem_blq, 	name="OpenPMX(BLQ)",col="blue",			lw=1)
+		i <- i + 1
+	}
+	if (exists("nonmem_saem")) {
+		allmethods[[i]] <-list(data=nonmem_saem,	name="NONMEM(SAEM)", col="red",			lw=1)
 		i <- i + 1
 	}
 
@@ -215,11 +219,11 @@
 			mtext("Density", side=2, line=0.5, cex=par()$cex)
 			
 			if (ppp < 0.) {
-				rect(par("usr")[1], par("usr")[3], par("usr")[2], par("usr")[4], col = "lightgreen")
+#				rect(par("usr")[1], par("usr")[3], par("usr")[2], par("usr")[4], col = "lightgreen")
 				n_params_openpmx <- n_params_openpmx + 1
 			}
 			if (ppp > 0.) {
-				rect(par("usr")[1], par("usr")[3], par("usr")[2], par("usr")[4], col = "lightgrey")
+#				rect(par("usr")[1], par("usr")[3], par("usr")[2], par("usr")[4], col = "lightgrey")
 				n_params_nonmem <- n_params_nonmem + 1
 			}
 
@@ -270,7 +274,7 @@
 				legend=allname,
 				col=allcol,
 				lw=alllw,
-				bty="n", cex=par()$cex*0.8)
+				bty="n", cex=par()$cex*0.75)
 		}
 	}
 	plot(1, type = "n", xlab = "", ylab = "", axes = FALSE)

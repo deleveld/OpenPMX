@@ -45,7 +45,9 @@
 #include <string.h>
 
 #include "../include/openpmx.h"
+#include "buildflags.h"
 #include "utils/c22.h"
+
 #include "utils/vector.c"
 #include "utils/errctx.c"
 #include "utils/getdelim.c"
@@ -53,6 +55,17 @@
 
 #define OPENPMX_FUNCTIONS_MAX		10
 #define OPENPMX_FILE_RECORDS_MAX	10
+
+/* MSYS2 has a wierd isfinite() function and we prefer not to link 
+ * openpmxtran with libgsl, so we do it in a bit awkward manner. */
+static inline int openpmxtran_finite(const double a)
+{
+#ifdef OPENPMX_INSTALL_PLATFORM_msys2
+	return isfinite((double)a);
+#else
+	return isfinite(a);
+#endif
+}
 
 static int strip_enclosing(char* s, const char terminal_begin, const char terminal_end)
 {
@@ -757,7 +770,7 @@ static double checked_atof(const char* str, ERRCTX* errctx)
 	char *end;
 	errno = 0;
 	let val = strtod(str, &end);
-	if (end == str || *end != '\0' || !isfinite(val)) {
+	if (end == str || *end != '\0' || !openpmxtran_finite(val)) {
 		errctx_add(errctx, "%s: invalid data \"%s\"\n", __func__, str);
 		return 0;
 	}
@@ -1306,7 +1319,7 @@ static void transform_pmx_line(FILE *fp, char *line, ERRCTX* errctx)
 				errctx_add(errctx, "%s: no digit parsed at \"%s\"\n", __func__, cursor);
 				return;
 			}
-			if (errno == ERANGE || !isfinite(val)) {
+			if (errno == ERANGE || !openpmxtran_finite(val)) {
 				errctx_add(errctx, "%s: not a finite number or out of double range \"%s\"\n", __func__, token_start);
 				return;
 			}

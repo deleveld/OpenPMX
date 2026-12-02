@@ -107,8 +107,8 @@ static bool estimate_individual_posthoc_eta(double reta[static OPENPMX_OMEGA_MAX
 	double upper[OPENPMX_OMEGA_MAX];
 	let nreta = nonzero->n;
 	forcount(i, nreta) {
-		lower[i] = -1e6; // -DBL_MAX;
-		upper[i] = 1e6; // DBL_MAX;
+		lower[i] = -1e3;	// -DBL_MAX;
+		upper[i] = 1e3;		// DBL_MAX;
 		if (reta[i] != 0.)
 			all_eta_zero = false;
 	}
@@ -194,8 +194,6 @@ static void write_icov_from_reduced(double* icov,
 /// the jacobian. This is the third term in the objective function.
 /// The approach does take into account the changes in V for different
 /// eta values, so it properly handles eta-sigma interaction.
-
-/* calculate individual variance covariance matrix */
 static gsl_matrix* jacobian_alloc(const int nreta,
 								  const double reta[static nreta],
 								  const STAGE1_PARAMS* const params,
@@ -314,16 +312,13 @@ static gsl_matrix* jacobian_alloc(const int nreta,
 static double stage1_focei_icov(const int nreta,
 								const double reta[static nreta],
 								const STAGE1_PARAMS* const params,
+								gsl_matrix* const reducedicov,
 								double* icov,
 								const int nobs)
 {
-	let ievaluate_args = &params->ievaluate_args;
-	let popparam = &ievaluate_args->popparam;
-	let nomega = popparam->nomega;
 	let nonzero = params->nonzero;
 
 	/* for now accumulate the inverse in reducedicov */
-	var reducedicov = gsl_matrix_alloc(nreta, nreta);
 	let omegainverse = gsl_matrix_const_view_array(nonzero->inversedata, nreta, nreta);
 	gsl_matrix_memcpy(reducedicov, &omegainverse.matrix);
 
@@ -350,10 +345,6 @@ static double stage1_focei_icov(const int nreta,
 	gsl_matrix_free(saved_reducedicov);
 	let lndet = matrix_lndet_from_cholesky(reducedicov);
 	gsl_linalg_cholesky_invert(reducedicov);
-
-	/* update icov now */
-	write_icov_from_reduced(icov, nonzero, reducedicov, nomega);
-	gsl_matrix_free(reducedicov);
 
 	return lndet;
 }
@@ -403,10 +394,11 @@ static double matrix_eigen_clamp_invert(gsl_matrix* const R,
 
 /* calculate individual variance covariance matrix */
 static double stage1_laplace_icov(const int nreta,
-								const double reta[static nreta],
-								const STAGE1_PARAMS* const params,
-								double* icov,
-								const double f0)
+								  const double reta[static nreta],
+								  const STAGE1_PARAMS* const params,
+								  gsl_matrix* const R,
+								  double* icov,
+								  const double f0)
 {
 	var testeta = params->testeta;
 	let nonzero = params->nonzero;
@@ -420,7 +412,6 @@ static double stage1_laplace_icov(const int nreta,
 	assert(nrecord > 0);
 	let nomega = popparam->nomega;
 	assert(gradient_step != 0.);
-	var R = gsl_matrix_alloc(nreta, nreta);
 
 	/* step size per parameter */
 	double hstep[OPENPMX_OMEGA_MAX];
@@ -581,15 +572,85 @@ static double stage1_laplace_icov(const int nreta,
 	   individual covariance matrix */
 	int nclamp;
 	let lndet = matrix_eigen_clamp_invert(R, 1e-8, &nclamp);
-
-	write_icov_from_reduced(icov, nonzero, R, nomega);
-	gsl_matrix_free(R);
 	return lndet;
 }
 
+/* Here we refine the log-determinant of the individual covariance by
+ * evaluating the objective at the ±1-SD points along each eigenvector
+ * and estimating a new directional variance from the observed curvature.
+ * The covariance matrix itself is left unchanged; only the scalar
+ * icov_lndet that enters the objective is updated. */
+static double stage1_icov_resample(const gsl_matrix * const reducedicov,
+								   const int nreta,
+								   const double reta[static nreta],
+								   const double base_iobjfn,
+								   const STAGE1_PARAMS* const stage1_params)
+{
+	/* eigenvalue decomposition of the current covariance */
+	var ework = gsl_matrix_alloc(nreta, nreta);
+	var eval  = gsl_vector_alloc(nreta);
+	var evec  = gsl_matrix_alloc(nreta, nreta);
+	var w     = gsl_eigen_symmv_alloc(nreta);
+	gsl_matrix_memcpy(ework, reducedicov);
+	gsl_eigen_symmv(ework, eval, evec, w);
+
+	double testreta[OPENPMX_OMEGA_MAX] = { };
+	let stage1 = stage1_params->stage1;
+	const double tau_floor = 1e-12;		/* prevent non-positive or tiny curvatures */
+	var sumlogvar = 0.;					/* will become log|covariance| */
+	forcount(i, nreta) {
+		/* step size = 1 SD under the current Gaussian approximation */
+		var stepsize = sqrt(gsl_vector_get(eval, i));
+		if (stepsize < stage1->gradient_step)
+			stepsize = stage1->gradient_step;
+		let s2 = stepsize * stepsize;
+
+		/* + direction */
+		forcount(j, nreta) {
+			let v = gsl_matrix_get(evec, j, i);	/* eigenvectors are columns */
+			testreta[j] = reta[j] + stepsize * v;
+		}
+		let f_plus  = stage1_evaluate_individual_iobjfn(nreta, testreta, (void*)stage1_params);
+		let delta_plus = f_plus - base_iobjfn;
+
+		/* - direction */
+		forcount(j, nreta) {
+			let v = gsl_matrix_get(evec, j, i);
+			testreta[j] = reta[j] - stepsize * v;
+		}
+		let f_minus = stage1_evaluate_individual_iobjfn(nreta, testreta, (void*)stage1_params);
+		let delta_minus = f_minus - base_iobjfn;
+
+		/* directional information consistent with the ½-Hessian convention
+		 * used elsewhere (R ≈ ½ ∇²f  ⇒  τ = Δ / s²) */
+		double tau_plus  = delta_plus  / s2;
+		double tau_minus = delta_minus / s2;
+
+		tau_plus  = fmax(tau_plus,  tau_floor);
+		tau_minus = fmax(tau_minus, tau_floor);
+
+		/* average the two one-sided curvatures */
+		let tau_new = 0.5 * (tau_plus + tau_minus);
+		let var_new = 1.0 / tau_new;
+
+		sumlogvar += log(var_new);
+	}
+
+	/* icov_lndet is the log-determinant of the *information* matrix,
+	 * i.e. –log|covariance| */
+	let icov_lndet = -sumlogvar;
+
+	gsl_eigen_symmv_free(w);
+	gsl_vector_free(eval);
+	gsl_matrix_free(evec);
+	gsl_matrix_free(ework);
+
+	return icov_lndet;
+}
+
 /* NOTE: this function must be thread safe on the level of an individual */
-/* idata_iwres_free() and idata_cwres_free() should be called before 
- * scatter_threads() on this function */
+/* idata_iwres_free(), idata_cwres_free(), and idata_npde_free() should
+ * be called before scatter_threads() on this function */
 void stage1_thread(INDIVID* const individ,
 				   const ADVANFUNCS* const advanfuncs,
 				   const POPMODEL* const popmodel,
@@ -702,7 +763,12 @@ void stage1_thread(INDIVID* const individ,
 	/* fill in the total individual covariance matrix */
 	/* This needs the individual YHATVAR to be calculated whcih we
 	 * did in the evaluate above */
-	
+	var reducedicov = gsl_matrix_alloc(nreta, nreta);
+	let f0 = individ->obs_lndet +
+			 individ->obs_min2ll +
+			 individ->obs_logp +
+			 individ->eta_min2ll;
+
 	/* on first run, do it more than once to stabilize step sizes */
 	let niter = (all_eta_zero || scatteroptions->stage1_evaluate) ? 4 : 1;
 	forcount(i, niter) {
@@ -713,13 +779,10 @@ void stage1_thread(INDIVID* const individ,
 		 * covariance and then inverts that and writes icov back */
 		let last_icov_lndet = individ->icov_lndet;
 		if (options->estimate.stage1.laplace) {
-			let f0 = individ->obs_lndet +
-					 individ->obs_min2ll +
-					 individ->obs_logp +
-					 individ->eta_min2ll;
 			individ->icov_lndet = stage1_laplace_icov(nreta,
 													  reta,
 													  &stage1_params,
+													  reducedicov,
 													  icov,
 													  f0);
 		/* regular FOCEI with Jacobian outer-product */
@@ -727,6 +790,7 @@ void stage1_thread(INDIVID* const individ,
 			individ->icov_lndet = stage1_focei_icov(nreta,
 													reta,
 													&stage1_params,
+													reducedicov,
 													icov,
 													individ->nobs);
 		} 
@@ -735,6 +799,26 @@ void stage1_thread(INDIVID* const individ,
 		if (i > 0 && fabs(last_icov_lndet - individ->icov_lndet) < 0.01)
 			break;
 	}
+
+	/* Here we refine the covariance matrix by taking samples at the
+	 * inflection points (1 SD from center) and doing a weighted covariance
+	 * matrix estimation. */
+	if (options->estimate.stage1.eigensample) {
+		let icov_resample_lndet = stage1_icov_resample(reducedicov,
+													   nreta,
+													   reta,
+													   f0,
+													   &stage1_params);
+		if (gsl_finite(icov_resample_lndet))
+			individ->icov_lndet = icov_resample_lndet;
+		else
+			warning(0, "icov resample lndet is not finite, ignoring\n");
+	}
+	
+
+	/* finally write the icov from the reduced */
+	write_icov_from_reduced(icov, nonzero, reducedicov, nomega);
+	gsl_matrix_free(reducedicov);
 
 	individ->ineval += stage1_ineval;
 	timespec_duration(&t1, &individ->stage1_msec);

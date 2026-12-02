@@ -34,7 +34,11 @@ $THETA
 $OMEGA(0.1, 0., 0.1, 0.1, 0, 0)
 $SIGMA(0.1)
 $MAIN
-	estimate();
-	covariance();
-	vpc(.correction=VPC_NOCORRECTION);
-	npde();
+	estimate(.stage1.laplace=true, .stage1.eigensample=true);
+//	covariance();
+//	vpc(.correction=VPC_NOCORRECTION);
+//	npde();
+$FILE("graphics")
+	NAME		VALUE		TYPE		SETTING		
+	DVTY		-			vpc.smooth	linear
+	DVTY		1			name		"Arterial concentration (mg/ml)"

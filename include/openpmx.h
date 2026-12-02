@@ -49,7 +49,7 @@ extern "C" {
 #define OPENPMX_FIELDNAME_MAX			64
 
 /*---------------------------------------------------------------------*/
-/* data structres and information about user code */
+/* data structures and information about user code */
 /*---------------------------------------------------------------------*/
 typedef struct RECORD RECORD;
 typedef struct IMODEL IMODEL;
@@ -241,14 +241,12 @@ typedef struct {
 		double nsig;
 	} result;
 
-	/* internal use */
+	/* opaque pointer, internal use */
 	struct PMXSTATE* state;
 } OPENPMX;
 
 OPENPMX pmx_copy(const OPENPMX* const openpmx);
 void pmx_release_state(OPENPMX* openpmx);
-
-void pmx_copy_idata(OPENPMX* const dest, const OPENPMX* const source);
 
 /*---------------------------------------------------------------------*/
 /* prediction */
@@ -277,6 +275,7 @@ typedef struct {
 	double step_final;
 	int maxeval;
 	bool laplace;
+	bool eigensample;
 } STAGE1CONFIG;
 
 void pmx_evaluate(OPENPMX* pmx, STAGE1CONFIG* const evalconfig);

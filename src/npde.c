@@ -26,8 +26,8 @@
 #include "utils/errctx.h"
 
 #include <limits.h>
-
 #include <gsl/gsl_cdf.h>
+#include <gsl/gsl_math.h>
 
 void pmx_npde(OPENPMX* source)
 {
@@ -79,7 +79,7 @@ void pmx_npde(OPENPMX* source)
 		}
 
 		let obs = RECORDINFO_DV(recordinfo, record);
-		if (!isfinite(obs)) {
+		if (!gsl_finite(obs)) {
 			npde[i] = NAN;
 			goto next;
 		}
@@ -88,7 +88,7 @@ void pmx_npde(OPENPMX* source)
 		var m = 0;
 		forcount(s, nsim) {
 			let v = simdv[(size_t)s * ndata + i];
-			if (isfinite(v))
+			if (gsl_finite(v))
 				buf[m++] = v;
 		}
 
