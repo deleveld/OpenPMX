@@ -4,6 +4,7 @@
 *.jpg
 *.pdf
 a.out
+purge_output.sh
 openpmx
 bin/openpmxtran
 examples/schnider/schnider.gr.*

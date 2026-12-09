@@ -313,8 +313,8 @@ static bool bobyqa_stage(STAGE2_PARAMS* const params,
 	var w = mallocvar(double, wsize);
 	forcount(i, n) {
 		x[i] = 0.;
-		lower[i] = -1e6;	// -DBL_MAX;
-		upper[i] = 1e6;		// DBL_MAX;
+		lower[i] = -100;	// -DBL_MAX;
+		upper[i] = 100;		// DBL_MAX;
 	}
  
 	let iprint = 0;

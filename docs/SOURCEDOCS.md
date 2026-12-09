@@ -210,7 +210,7 @@ unitialized values
 
 This file implements the high-level checkout functions. The actual
 checkout function is individual_checkout() which is implemented in
-ievaluate.c. It advances the individual records with ETA zet to 0
+ievaluate.c. It advances the individual records with ETA set to 0
 and has lots of checks to detect errors. This is important because
 the other advancing of the individual records for objective function
 calculation, prediction, etc do not have any check to maximize
@@ -387,17 +387,13 @@ improvement is appended to the ext file. At the end the phi file
 (individual parameters and etas) and the yhat file (pred, yhat,
 yhatvar and the state) are written and the ext file gets its trailer.
 
-Each time the objective function improves during estimation the eta
-values are saved. They will be used as initial values for subsequent
-optimization.
-
 After initial optimization, a smaller search space is used from 
 rho_refine to rho_final. This is repeated until the change in 
 parameters between restarts is greater than nsig or objective 
 function between restarts is less than dobjfn.
 
-Model estimation begins with an intial optimization with large 
-changes to paramater values with BOBYQA rho values from 
+Model estimation begins with an initial optimization with large 
+changes to parameter values with BOBYQA rho values from 
 step_initial, stopping at step_refine. 
 
 At start of estimation the header of the ext file is written.
@@ -407,7 +403,7 @@ ievaluate.c) to detect various errors.
 
 At the end of estimation the phi file is written and a trailer is 
 put onto the ext file. Also the yhat file is written with prediction
-varaiables including pred, yhat, yhatvar, and the state.
+variables including pred, yhat, yhatvar, and the state.
 
 Evaluation is the same as estimation but with maxeval=1. Note that 
 maxeval=0 would trigger the default number of evaluations.
@@ -626,12 +622,15 @@ convergence another braketing step is taken (but not evaluated) and
 to the objective function error at the final value is probably smaller
 thas 0.5.
 
-The default number of root finding evaluations is 10.
+The default number of root finding evaluations is 5.
 
 If `.value` is 0 and `.lower` < `.upper` then two profiles are run, one to
 the lower bound and one to the upper bound. On return `.lower` is the
 crossing point from the lower profile and `.upper` is the crossing point
 from the upper profile. The `.value` is set to the source estimate. 
+For a theta, if `.value`, `.lower` and `.upper` are all 0 then the
+profile bounds are set halfway between the estimate and the limits
+of the OPENPMX object and the two profiles are run.
 Otherwise a single profile is run to `.value.` If a bound does not 
 cross the `.dobjfn` threshold then the limit on that side is open and 
 is returned as -INFINITY (lower) or +INFINITY (upper).
@@ -674,11 +673,9 @@ and save them in the OPENPMX object. The default behavior is to load
 the population parameters from the filename of the destination
 OPENPMX object with a .ext extension added.
 - `.force=true,` The loaded population parameters are copied over
-those of the destinantion ignoring any mismatch in structure. The
-default is to exit the program if the structures differ.
+those of the destinantion ignoring any mismatch in structure. 
 - `.optional=true,` If reloading fails then the destination OPENPMX
-object is not modified and the program continues. The default
-behavior is to consider this a fatal error and the program exits.
+object is not modified and the program continues. 
 - `.silent=true,` Setting this supresses a message showing the
 structure of the newly loaded population parameters.
 
@@ -736,6 +733,12 @@ After simulation a prediction occurs and the DV in the dataset is
 replaced by observation with noise. PRED is set to zero and yhat is
 the observation without noise. 
 
+If nsim == 0 then only one simulation is done and the results
+written back to the dataset DV.
+
+If nsim > 0 then only many copies of the simulation are done and
+the result DV values saved in the individual data.
+
 
 # src/stage1.c
 
@@ -767,16 +770,9 @@ minimum of the first three terms.
 
 This file implements writing tables. 
 
-If a .filename is defined in the TABLECONFIG then the output is
-written to that filename.  
-
 If a .name is defined in the TABLECONFIG then the output is
 written to a filename which is the name in the PMX object extended
 with the given name.   
-
-if a .stream (FILE*) is provided then table will be output to it.
-For example it could be stdout or stderr. If given in this way then
-fclose() is not called on the stream when the table is closed.
 
 If no TABLECONFIG, then see if we have a filename in PMX then make
 extension with numbered tables.
@@ -800,5 +796,21 @@ All of the fields of $IMODEL(...) are accessible.
 All of the fields of $PREDICT(...) are accessible.
 
 The follwing fields are accesible: YHAT, YHATVAR, PRED, OBJ, INEVAL,
-EVID, MDV, EVID, AMT, RATE, and CMT.
+EVID, MDV, EVID, AMT, RATE, and CMT. Also IWRES, CWRES.
+
+
+# src/vpc.c
+
+Prediction-corrected VPC. The dataset DV is not modified. The
+simulated DV values are taken from the idata of the source (as made by
+pmx_simulate() with nsim > 0). If there are none, nsim of them are made
+first with pmx_simulate() and stay in the idata of the source.
+The results are appended to the VPC output and points files. The
+first column is the VPC name and any previous VPC with the same name
+is replaced. The new files are written to temporary files and renamed
+over the old ones only after the VPC succeeded and was written fully.
+
+This `pmx_vpc_clean(...)` in openpmxtran function deletes the part
+of the tables associated with the name. A NULL or empty name deletes
+the entire VPC output and points files.
 

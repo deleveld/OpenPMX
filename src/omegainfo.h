@@ -47,7 +47,7 @@ void reduced_omega_init(gsl_matrix* matrix,
 						const double omega[OPENPMX_OMEGA_MAX][OPENPMX_OMEGA_MAX],
 						const int* const rowcol,
 						const int n);
- 
+
 #ifdef __cplusplus
 }
 #endif

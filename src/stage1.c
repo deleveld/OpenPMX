@@ -87,6 +87,34 @@ static double stage1_evaluate_individual_iobjfn(const long int nreta,
 #include "bobyqa/bobyqa.h"
 #endif
 
+static bool bobyqa_error(const int retcode, const char* phase, FILE* stream)
+{
+	if (retcode == BOBYQA_SUCCESS)
+		return false;
+ 
+	static const struct {
+		int code;
+		const char* msg;
+	} errors[] = {
+		{ BOBYQA_BAD_NPT,              "NPT is not in the required interval"             },
+		{ BOBYQA_TOO_CLOSE,            "insufficient space between the bounds"           },
+		{ BOBYQA_ROUNDING_ERRORS,      "too much cancellation in a denominator"          },
+		{ BOBYQA_TOO_MANY_EVALUATIONS, "maximum number of function evaluations exceeded" },
+		{ BOBYQA_STEP_FAILED,          "a trust region step has failed to reduce Q"      },
+	};
+ 
+	const char* errmsg = "unknown";
+	forarray(i, errors) {
+		if (errors[i].code == retcode) {
+			errmsg = errors[i].msg;
+			break;
+		}
+	}
+ 
+	warning(stream, "%s BOBYQA error %i: %s\n", phase, retcode, errmsg);
+	return true;
+}
+
 /* NOTE: this function must be thread safe and only touch individual data */
 static bool estimate_individual_posthoc_eta(double reta[static OPENPMX_OMEGA_MAX],
 											const STAGE1_PARAMS* const stage1_params,
@@ -107,8 +135,8 @@ static bool estimate_individual_posthoc_eta(double reta[static OPENPMX_OMEGA_MAX
 	double upper[OPENPMX_OMEGA_MAX];
 	let nreta = nonzero->n;
 	forcount(i, nreta) {
-		lower[i] = -1e3;	// -DBL_MAX;
-		upper[i] = 1e3;		// DBL_MAX;
+		lower[i] = -100;	// -DBL_MAX;
+		upper[i] = 100;		// DBL_MAX;
 		if (reta[i] != 0.)
 			all_eta_zero = false;
 	}
@@ -142,7 +170,9 @@ static bool estimate_individual_posthoc_eta(double reta[static OPENPMX_OMEGA_MAX
 		if (retcode != BOBYQA_SUCCESS) {
 			let recordinfo = &stage1_params->ievaluate_args.advanfuncs->recordinfo;
 			let id = RECORDINFO_ID(recordinfo, stage1_params->ievaluate_args.record);
-			warning(0, "BOBYQA error %i: ID %f eta (initial) not successful\n", retcode, id);
+			char temp[256];
+			snprintf(temp, sizeof(temp), "ID %f (initial)", id);
+			bobyqa_error(retcode, temp, 0);
 		}
 	}
 
@@ -160,7 +190,9 @@ static bool estimate_individual_posthoc_eta(double reta[static OPENPMX_OMEGA_MAX
 	if (retcode != BOBYQA_SUCCESS) {
 		let recordinfo = &stage1_params->ievaluate_args.advanfuncs->recordinfo;
 		let id = RECORDINFO_ID(recordinfo, stage1_params->ievaluate_args.record);
-		warning(0, "BOBYQA error %i: ID %f eta (refine) not successful\n", retcode, id);
+			char temp[256];
+			snprintf(temp, sizeof(temp), "ID %f (refine)", id);
+			bobyqa_error(retcode, temp, 0);
 	}
 	free(w);
 #endif

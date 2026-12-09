@@ -274,6 +274,8 @@ typedef struct {
 	double step_refine;
 	double step_final;
 	int maxeval;
+
+	/* experimental */
 	bool laplace;
 	bool eigensample;
 } STAGE1CONFIG;
