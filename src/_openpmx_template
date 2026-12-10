@@ -71,7 +71,7 @@ if command -v firejail >/dev/null 2>&1; then
 		--seccomp.drop=execve,execveat
 		--private-tmp
 		--whitelist="${OPENPMXPATH}"
-		--read-only="${OPENPMXPATH}"
+		--read-write="${OPENPMXPATH}"
 		--whitelist="${PWD}"
 		--read-write="${PWD}"
 		"./${EXECFILE}"
