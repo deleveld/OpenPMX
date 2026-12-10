@@ -57,6 +57,30 @@ echo link "${OBJFILE}"
 
 # execute and clear exit message
 echo execute "${FILE}"
-if "./${EXECFILE}" 2>&1; then
+if command -v firejail >/dev/null 2>&1; then
+	RUN_CMD=(
+		firejail
+		--noprofile
+		--quiet
+		--shell=none
+		--net=none
+		--ipc-namespace
+		--noroot
+		--nonewprivs
+		--caps.drop=all
+		--seccomp.drop=execve,execveat
+		--private-tmp
+		--whitelist="${OPENPMXPATH}"
+		--read-only="${OPENPMXPATH}"
+		--whitelist="${PWD}"
+		--read-write="${PWD}"
+		"./${EXECFILE}"
+	)
+else
+	RUN_CMD=("./${EXECFILE}")
+fi
+
+if "${RUN_CMD[@]}" 2>&1; then
 	EXITMESSAGE=""
 fi
+

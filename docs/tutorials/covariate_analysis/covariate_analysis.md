@@ -69,7 +69,7 @@ $w = r/(1+r)$, where $r = \exp(-\frac12\Delta)$.
 
 **Weight of evidence**
 
-Burnham & Anderson's rule-of-thumb bands are rough benchmarks for reading $\Delta_i = \text{AIC}_i - \text{AIC}_{\min}$ (also used with $\text{AIC}_{c}$ or $\text{QAIC}_{c}$).
+Burnham & Anderson's rule-of-thumb bands are rough benchmarks for reading $\Delta_i = \text{AIC}_i - \text{AIC}_{\min}$.
 
 | ΔAIC | Support Level | Practical Interpretation |
 |:---:|:---|:---|
@@ -143,7 +143,7 @@ Test the base model:
 Estimation results:
 
 ```console
-time 1.796 neval 723 objfn -3050.192295 nsig 3.1 nparam 13
+time 1.820 neval 723 objfn -3050.192295 nsig 3.1 nparam 13
 ```
 
 This gives you the base a priori model that other models are compared against.
@@ -181,7 +181,7 @@ Test the modified model:
 Estimation results:
 
 ```console
-time 2.267 neval 941 objfn -3076.524609 nsig 3.1 nparam 13
+time 2.225 neval 941 objfn -3076.524609 nsig 3.1 nparam 13
 ```
 
 Compared to the previous model `base_model.gr`:
@@ -231,7 +231,7 @@ Test the modified model:
 Estimation results:
 
 ```console
-time 1.244 neval 439 objfn -3101.148234 nsig 3.2 nparam 14
+time 1.174 neval 439 objfn -3101.148234 nsig 3.2 nparam 14
 ```
 
 Compared to the previous model `compartmental_allometry.gr`:
@@ -292,7 +292,7 @@ Test the modified model:
 Estimation results:
 
 ```console
-time 1.649 neval 634 objfn -3106.164724 nsig 3.1 nparam 15
+time 1.642 neval 634 objfn -3106.164724 nsig 3.1 nparam 15
 ```
 
 Compared to the previous model `age_v2.gr`:

@@ -87,7 +87,7 @@ static double stage1_evaluate_individual_iobjfn(const long int nreta,
 #include "bobyqa/bobyqa.h"
 #endif
 
-static bool bobyqa_error(const int retcode, const char* phase, FILE* stream)
+static bool stage1_bobyqa_error(const int retcode, const char* phase, FILE* stream)
 {
 	if (retcode == BOBYQA_SUCCESS)
 		return false;
@@ -172,7 +172,7 @@ static bool estimate_individual_posthoc_eta(double reta[static OPENPMX_OMEGA_MAX
 			let id = RECORDINFO_ID(recordinfo, stage1_params->ievaluate_args.record);
 			char temp[256];
 			snprintf(temp, sizeof(temp), "ID %f (initial)", id);
-			bobyqa_error(retcode, temp, 0);
+			stage1_bobyqa_error(retcode, temp, 0);
 		}
 	}
 
@@ -192,7 +192,7 @@ static bool estimate_individual_posthoc_eta(double reta[static OPENPMX_OMEGA_MAX
 		let id = RECORDINFO_ID(recordinfo, stage1_params->ievaluate_args.record);
 			char temp[256];
 			snprintf(temp, sizeof(temp), "ID %f (refine)", id);
-			bobyqa_error(retcode, temp, 0);
+			stage1_bobyqa_error(retcode, temp, 0);
 	}
 	free(w);
 #endif
