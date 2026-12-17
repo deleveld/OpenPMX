@@ -63,8 +63,8 @@ if command -v firejail >/dev/null 2>&1; then
 	RUN_CMD=(
 		firejail
 		--noprofile
+#		--shell=none
 		--quiet
-		--shell=none
 		--net=none
 		--ipc-namespace
 		--noroot

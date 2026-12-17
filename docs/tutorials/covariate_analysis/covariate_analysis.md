@@ -1,21 +1,22 @@
-
-# 🔍 Covariate analysis
+# Covariate analysis
 
 This tutorial walks through covariate detection and model development using the
 Schnider propofol dataset. At each step, we show the control-stream changes,
 the objective-function values, and the diagnostic plots that guide the next
 decision.
 
-We assume OpenPMX is installed and the working directory is
-`docs/tutorial/covariate_analysis`.
+> [!NOTE]
+> We assume OpenPMX is installed and the working directory is
+> `docs/tutorial/covariate_analysis`.
 
 > [!NOTE]
 > **Reference**
+>
 > Schnider T, Minto C, Gambus P, et al. The influence of method of administration and covariates on the pharmacokinetics of propofol in adult volunteers. *Anesthesiology* 1998; 88:1170–82.
 
 ---
 
-## 🗺️ Model overview
+## Model overview
 
 | Step | Model Description | Control Stream |
 |:---:|:---|:---|
@@ -26,21 +27,22 @@ We assume OpenPMX is installed and the working directory is
 
 ---
 
-## 📏 How changes are judged (AIC + Akaike weights)
+## Model comparison
 
 Every model change is accepted or rejected using Akaike’s Information Criterion
 and the multi-model inference framework of Burnham & Anderson.
 
 > [!NOTE]
 > **Reference**
+>
 > Burnham KP, Anderson DR. Multimodel inference: understanding AIC and BIC in model selection. Sociological methods & research. 2004 Nov;33(2):261-304.
 
-**OBJFN**
+### OBJFN
 
 OpenPMX reports an objective function that is (up to a constant)
 minus twice the log-likelihood (FOCEI approximation). Lower is better.
 
-**AIC**
+### AIC
 
 $$
 \mathrm{AIC} = \mathrm{OBJFN} + 2k
@@ -48,7 +50,7 @@ $$
 
 where $k$ is the number of estimated parameters. Lower AIC is preferred.
 
-**Relative likelihood and Akaike weights**
+### Relative likelihood and Akaike weights
 
 For any two models, the relative likelihood of model $i$ is
 
@@ -67,7 +69,7 @@ $$
 For a pairwise comparison, the weight of the inferior model is
 $w = r/(1+r)$, where $r = \exp(-\frac12\Delta)$.
 
-**Weight of evidence**
+### Weight of evidence
 
 Burnham & Anderson's rule-of-thumb bands are rough benchmarks for reading $\Delta_i = \text{AIC}_i - \text{AIC}_{\min}$.
 
@@ -77,7 +79,7 @@ Burnham & Anderson's rule-of-thumb bands are rough benchmarks for reading $\Delt
 | 4–7 | Considerably less support | Still worth noting, rarely the main story |
 | > 10 | Essentially no support | Safe to set aside relative to the top model |
 
-**Pairwise model comparison acceptance rule**
+### Pairwise model comparison acceptance rule
 
 A candidate is accepted only when its Akaike weight exceeds 0.95
 (equivalently, the weight of the competing model is < 0.05).
@@ -106,7 +108,10 @@ The base model comes from a priori evidence. For propofol, we used
 a three-compartment model with standard allometric scaling. There are ETAs on every
 structural parameter, plus a proportional residual error.
 
-```console
+<details>
+<summary><code>base_model.gr</code></summary>
+
+```c
 Base allometric model
 $DATA(data.csv)
 $ADVAN(threecomp) 
@@ -134,7 +139,9 @@ $MAIN
 	estimate();
 ```
 
-Test the base model:
+</details>
+
+Run the model:
 
 ```bash
 ../../../openpmx base_model.gr
@@ -143,7 +150,7 @@ Test the base model:
 Estimation results:
 
 ```console
-time 1.820 neval 723 objfn -3050.192295 nsig 3.1 nparam 13
+time 1.662 neval 536 objfn -3050.191149 nsig 3.1 nparam 13
 ```
 
 This gives you the base a priori model that other models are compared against.
@@ -161,36 +168,31 @@ intercompartmental clearances.
 
 > [!NOTE]
 > **Reference**
+>
 > Eleveld DJ, Proost JH, Cortínez LI, Absalom AR, Struys MM. A general purpose pharmacokinetic model for propofol. Anesthesia & analgesia. 2014 Jun 1;118(6):1221-37.
 
 Compartmental allometry is applied to the peripheral compartments like this:
 
-```console
+```c
 	const double sizeV2 = V2/THETA(2);
 	Q2 = THETA(5) * pow(sizeV2, 0.75) * exp(ETA(5));
 	const double sizeV3 = V3/THETA(3);
 	Q3 = THETA(6) * pow(sizeV3, 0.75) * exp(ETA(6));
 ```
 
-Test the modified model:
-
-```bash
-../../../openpmx compartmental_allometry.gr
-```
-
-Estimation results:
+Run the model and the estimation results are:
 
 ```console
-time 2.225 neval 941 objfn -3076.524609 nsig 3.1 nparam 13
+time 1.753 neval 617 objfn -3076.525148 nsig 3.1 nparam 13
 ```
 
 Compared to the previous model `base_model.gr`:
 
 | ΔOBJFN | ΔAIC | Prev. Weight | Decision |
 |---:|---:|---:|:---:|
-| −26.332 | -26.332 | 1.915e-06 | ✅ accepted |
+| -26.334 | -26.334 | 1.913e-06 | accepted |
 
-With ths model comparison, there is essentially no support for the previous
+With this model comparison, there is essentially no support for the previous
 model compared to the model with compartmental allometry. Based on this
 strong evidence for compartmental allometry, we add it to the model.
 
@@ -205,7 +207,7 @@ clear relationship between ETA(2) and AGE.
 
 We can test adding this relationship to `age_v2.gr`:
 
-```console
+```c
 	V2 = THETA(2) * SIZE * exp(ETA(2) + THETA(7)*(AGE-35.)); 
 ```
 
@@ -222,25 +224,19 @@ $THETA
 	{   -0.1,   0,   0.1,  ESTIMATE     },
 ```
 
-Test the modified model:
-
-```bash
-../../../openpmx age_v2.gr
-```
-
-Estimation results:
+Run the model and the estimation results are:
 
 ```console
-time 1.174 neval 439 objfn -3101.148234 nsig 3.2 nparam 14
+time 1.677 neval 542 objfn -3101.150576 nsig 3.2 nparam 14
 ```
 
 Compared to the previous model `compartmental_allometry.gr`:
 
 | ΔOBJFN | ΔAIC | Prev. Weight | Decision |
 |---:|---:|---:|:---:|
-| −24.624 | -22.624 | 1.223e-05 | ✅ accepted |
+| -24.625 | -22.625 | 1.222e-05 | accepted |
 
-With ths model comparison, there is essentially no support for the previous
+With this model comparison, there is essentially no support for the previous
 model compared to the model with an Age effect on V2. Based on this
 strong evidence for this covariate relationship, we add it to the model.
 
@@ -259,13 +255,13 @@ That's indeed what we see with the updated `age_v2.gr` model.
 ## Step 4 – Sex effect on clearance
 
 Looking at the previous model `age_v2.gr`, we can see a
-clear relationship between ETA(4) and CL.
+clear relationship between ETA(4) and sex.
 
 ![M1F2 vs ETA.4.](figure_sex_cl_eta4_sex.png)
 
 We can add this relationship to `sex_cl.gr`:
 
-```console
+```c
 	CL = THETA(4) * pow(SIZE, 0.75) * exp(ETA(4) + THETA(8)*(M1F2-1.));
 ```
 
@@ -283,40 +279,34 @@ $THETA
 	{   -1,   0,   1,  ESTIMATE     },
 ```
 
-Test the modified model:
-
-```bash
-../../../openpmx sex_cl.gr
-```
-
-Estimation results:
+Run the model and the estimation results are:
 
 ```console
-time 1.642 neval 634 objfn -3106.164724 nsig 3.1 nparam 15
+time 1.631 neval 598 objfn -3106.164234 nsig 3.1 nparam 15
 ```
 
 Compared to the previous model `age_v2.gr`:
 
 | ΔOBJFN | ΔAIC | Prev. Weight | Decision |
 |---:|---:|---:|:---:|
-| −5.016 | -3.016 | 0.1812 | ❌ rejected |
+| -5.014 | -3.014 | 0.1814 | rejected |
 
 We find some, but not strong, evidence that sex affects CL, so we leave this covariate
 relationship out of the model.
 
 ---
 
-## 📊 Summary
+## Summary
 
 | Step | Candidate Change | ΔOBJFN | ΔAIC | Decision |
 |:---:|:---|---:|---:|:---:|
-| 2 | Compartmental allometry | −26.332 | -26.332 | ✅ accepted |
-| 3 | Age effect on V2 | −24.624 | -22.624 | ✅ accepted |
-| 4 | Sex effect on CL | −5.016 | -3.016 | ❌ rejected |
+| 2 | Compartmental allometry | -26.334 | -26.334 | accepted |
+| 3 | Age effect on V2 | -24.625 | -22.625 | accepted |
+| 4 | Sex effect on CL | -5.014 | -3.014 | rejected |
 
 ---
 
-## 💡 Practical reminders
+## Practical reminders
 
 1. Start from a stable base model that already includes allometric scaling and a full set of ETAs.
 2. Add only one covariate (or structural refinement) at a time.
@@ -325,5 +315,3 @@ relationship out of the model.
 5. Go with the lower-AIC model, as long as the competing model’s Akaike weight drops below 0.05.
 6. Always keep biological plausibility and effect size in mind too.
 
-By cycling through estimation, visual checks, and one well-motivated
-change at a time—judged by AIC and normalized Akaike weights—the covariate relationships come into view.

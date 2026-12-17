@@ -41,6 +41,11 @@ A free-to-use install of a stable release is available at [OpenPMX online free](
 - Few dependencies: [gcc](https://gcc.gnu.org/), [GSL](https://www.gnu.org/software/gsl/), graphics uses [R](https://www.r-project.org/)
  
 ### New features 0.1.8
+- Added several tutorials:
+	* covariance step in `docs/tutorials/covariance`
+	* covariate analysis in `docs/tutorials/covariate_analysis`
+	* Simulating Target-Controlled-Infusion (TCI) dosing in `docs/tutorials/tci_simulation`
+- The OpenPMX binary is run under [firejail](https://firejail.wordpress.com/) if it is installed. This improves safety and is especially important for the sever target.
 - NPDE calculation via `npde();` and plotting added to graphics.R
 - VPC calculation via `vpc();` and plotting added to graphics.R
 - NPDE and VPC share previous simulation results

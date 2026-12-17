@@ -1,6 +1,7 @@
 #!/usr/bin/env Rscript
 # Diagnostic plotting for a population PK/PD run (NONMEM-style output files).
-# Usage: graphics.R <controlfile/runname> [datafile]
+# Usage: graphics.R [--only=<plot>[,<plot>...]] <controlfile/runname> [datafile]
+#   plots: iterations, covariates, yhat, npde, profiles, vpc, individuals
 
 # Design: The control file is required. Every derived file is optional.
 # Each is read into a data.frame if it exists (NULL otherwise), and each
@@ -938,9 +939,16 @@ plot_individuals <- function(yhatdata, config)
 # 4. Main entry point
 # ==============================================================================
 
-openpmx_graphics <- function(filename, datafile=NULL)
+plot_names <- c("iterations", "covariates", "yhat", "npde", "profiles", "vpc", "individuals")
+
+openpmx_graphics <- function(filename, datafile=NULL, only=NULL)
 {
-	pdffile <- paste0(filename, ".pdf")
+	if (!is.null(only) && length(bad <- setdiff(only, plot_names)))
+		stop(sprintf("unknown plot \"%s\"; choose from: %s",
+		             paste(bad, collapse=","), paste(plot_names, collapse=", ")))
+	want <- function(nm) is.null(only) || nm %in% only
+
+	pdffile <- paste0(filename, if (!is.null(only)) paste0(".", paste(only, collapse="+")), ".pdf")
 	cat(sprintf("output \"%s\"\n", pdffile))
 
 	inputs <- load_run_inputs(filename, datafile)
@@ -950,13 +958,13 @@ openpmx_graphics <- function(filename, datafile=NULL)
 	on.exit(try(dev.off(), silent=TRUE), add=TRUE)
 
 	config <- inputs$config
-	plot_param_iterations(inputs$ext)
-	plot_cov_vs_eta(inputs$cov, inputs$phi, config)
-	plot_yhat_diagnostics(inputs$yhat, config)
-	plot_npde_diagnostics(inputs$npde, config)
-	plot_likelihood_profiles(inputs$profiles, inputs$covlimits)
-	plot_vpc(inputs$vpcout, inputs$vpcpoints, config)
-	plot_individuals(inputs$yhat, config)
+	if (want("iterations"))  plot_param_iterations(inputs$ext)
+	if (want("covariates"))  plot_cov_vs_eta(inputs$cov, inputs$phi, config)
+	if (want("yhat"))        plot_yhat_diagnostics(inputs$yhat, config)
+	if (want("npde"))        plot_npde_diagnostics(inputs$npde, config)
+	if (want("profiles"))    plot_likelihood_profiles(inputs$profiles, inputs$covlimits)
+	if (want("vpc"))         plot_vpc(inputs$vpcout, inputs$vpcpoints, config)
+	if (want("individuals")) plot_individuals(inputs$yhat, config)
 
 	cat("done\n")
 	invisible(pdffile)
@@ -964,7 +972,12 @@ openpmx_graphics <- function(filename, datafile=NULL)
 
 if (sys.nframe() == 0L) {
 	args <- commandArgs(trailingOnly=TRUE)
+	# --only=<plot>[,<plot>...] selects plots; remaining args are positional
+	isflag <- grepl("^--only=", args)
+	only <- if (any(isflag))
+		strsplit(sub("^--only=", "", args[isflag][1]), ",")[[1]] else NULL
+	args <- args[!isflag]
 	filename <- args[1]   # run name / control file; all output files share this stem
 	datafile <- if (length(args) >= 2L) args[2] else NULL  # optional dataset
-	openpmx_graphics(filename, datafile)
+	openpmx_graphics(filename, datafile, only)
 }

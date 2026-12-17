@@ -616,6 +616,151 @@ ADVANFUNCS* pmx_advan_eigen_threecomp(const DATACONFIG* const dataconfig,
 /*------------------------------------------------------------------------
  *----------------------------------------------------------------------*/
 
+static void advancer_eigen_threecomp_effect_construct(ADVAN* advan,
+													  const struct ADVANFUNCS* const advanfuncs)
+{
+	advancer_eigen_construct(advan,advanfuncs);
+	
+	/* hide the system matrix pointer that eigensolver exposes, because
+	 * we do it ourselves. Any other use would be an error. */
+	advan->eigen_sysmat_data = NULL;
+}
+
+static void advancer_eigen_threecomp_effect_destruct(ADVAN* advan)
+{
+	advancer_eigen_destruct(advan);
+}
+
+static void advancer_eigen_threecomp_effect_info(const struct ADVANFUNCS* const advanfuncs,
+												 FILE* f)
+{
+    fprintf(f, "advan model eigensystem (three compartment effect)\n");
+    fprintf(f, "advan nstate %i\n", advanfuncs->nstate);
+}
+
+typedef struct {
+	ADVANFUNCS_EIGEN eigen;
+	int offsetV1;
+	int offsetV2;
+	int offsetV3;
+	int offsetCL;
+	int offsetQ2;
+	int offsetQ3;
+	int offsetKE0;
+} ADVANFUNCS_EIGEN_THREECOMP_EFFECT;
+
+__attribute__ ((hot))
+static void advancer_eigen_threecomp_effect_advance_interval(ADVAN* advan,
+													  const IMODEL* const imodel,
+													  const RECORD* const record,
+													  double* const state,
+													  const POPPARAM* const popparam,
+													  const double endtime,
+													  const double* rates)
+{
+    var self = container_of(advan, ADVANCER_EIGEN, advan);
+    
+    /* do we need to update the eigensystem matrix? */
+	if (self->last_recalc_initcount != advan->initcount) {
+		var eigen_funcs   = container_of(advan->advanfuncs, ADVANFUNCS_EIGEN,                  advanfuncs);
+		var imodeloffsets = container_of(eigen_funcs,       ADVANFUNCS_EIGEN_THREECOMP_EFFECT, eigen); 
+	 
+		let V1 = *(const double*)(((char*)imodel) + imodeloffsets->offsetV1);
+		let V2 = *(const double*)(((char*)imodel) + imodeloffsets->offsetV2);
+		let V3 = *(const double*)(((char*)imodel) + imodeloffsets->offsetV3);
+		let CL = *(const double*)(((char*)imodel) + imodeloffsets->offsetCL);
+		let Q2 = *(const double*)(((char*)imodel) + imodeloffsets->offsetQ2);
+		let Q3 = *(const double*)(((char*)imodel) + imodeloffsets->offsetQ3);
+		let KE0 = *(const double*)(((char*)imodel) + imodeloffsets->offsetKE0);
+		
+		/* define the eigensystem */
+		let k10 = CL / V1;
+		let k12 = Q2 / V1;
+		let k21 = Q2 / V2;
+		let k13 = Q3 / V1;
+		let k31 = Q3 / V3;
+		let ke0 = KE0;
+		double sysmat_data[OPENPMX_STATE_MAX * OPENPMX_STATE_MAX] = { 
+				-k10-k12-k13,	k21,	k31,	0.,
+				k12,			-k21,	0.,		0.,
+				k13, 			0., 	-k31,	0.,
+				ke0 / V1, 		0., 	0.,		-ke0
+		};
+		
+		/* update the system matrix for the eigen advance */
+		let n = self->n;
+		assert(n == advan->advanfuncs->nstate);
+		memcpyvar(self->sysmat_data, sysmat_data, n * n);
+
+		/* resetting the last_recalc_initcount should be done in the 
+		 * advancer_eigen_advance_interval() function, dont do it here */
+	}
+
+	/* pass the advance down to the eigensystem advancer */
+	advancer_eigen_advance_interval(advan, imodel, record, state, popparam, endtime, rates);
+}
+
+/// This file also implements a three compartment mammilary model
+/// via the underlying eigensystem solver. It is available as
+/// `pmx_advan_eigen_threecomp_effect()` of via openpmxtran as
+/// `$ADVAN(eigen_threecomp_effect)`.
+ADVANFUNCS* pmx_advan_eigen_threecomp_effect(const DATACONFIG* const dataconfig,
+											 const ADVANCONFIG* const advanconfig)
+{
+	assert(advanconfig->init);
+	assert(advanconfig->predict);
+	
+	var nstate = advanconfig->nstate;
+	if (nstate == 0)
+		nstate = 4;
+	int err = advan_ensure(nstate >= 3, __func__, "nstate should be >= 4");
+	if (err)
+		return 0;
+
+	let retinit = (ADVANFUNCS_EIGEN_THREECOMP_EFFECT) {
+		.eigen = {
+			.advanfuncs = {
+				.advan_size = sizeof(ADVANCER_EIGEN),
+				.construct = advancer_eigen_threecomp_effect_construct,
+				.destruct = advancer_eigen_threecomp_effect_destruct,
+				.info = advancer_eigen_threecomp_effect_info,
+
+				.reset = 0,
+				.interval = advancer_eigen_threecomp_effect_advance_interval,
+
+				.advanconfig = advanconfig,
+				.recordinfo = recordinfo_init(dataconfig),
+				.nstate = nstate,
+			},
+		},
+		.offsetV1 = structinfo_find_offset("V1", &advanconfig->imodelfields),
+		.offsetV2 = structinfo_find_offset("V2", &advanconfig->imodelfields),
+		.offsetV3 = structinfo_find_offset("V3", &advanconfig->imodelfields),
+		.offsetCL = structinfo_find_offset("CL", &advanconfig->imodelfields),
+		.offsetQ2 = structinfo_find_offset("Q2", &advanconfig->imodelfields),
+		.offsetQ3 = structinfo_find_offset("Q3", &advanconfig->imodelfields),
+		.offsetKE0 = structinfo_find_offset("KE0", &advanconfig->imodelfields),
+	};
+	err |= advan_ensure(retinit.offsetV1 >= 0, __func__, "could not find V1");
+	err |= advan_ensure(retinit.offsetV2 >= 0, __func__, "could not find V2");
+	err |= advan_ensure(retinit.offsetV3 >= 0, __func__, "could not find V3");
+	err |= advan_ensure(retinit.offsetCL >= 0, __func__, "could not find CL");
+	err |= advan_ensure(retinit.offsetQ2 >= 0, __func__, "could not find Q2");
+	err |= advan_ensure(retinit.offsetQ3 >= 0, __func__, "could not find Q3");
+	err |= advan_ensure(retinit.offsetKE0 >= 0, __func__, "could not find KE0");
+	if (err)
+		return 0;
+	
+	ADVANFUNCS* ret = malloc(sizeof(ADVANFUNCS_EIGEN_THREECOMP_EFFECT));
+	assert(ret);
+	memcpy(ret, &retinit, sizeof(ADVANFUNCS_EIGEN_THREECOMP_EFFECT));
+
+	return ret;
+}
+
+/*------------------------------------------------------------------------
+ *----------------------------------------------------------------------*/
+
 static void advancer_eigen_twocomp_construct(ADVAN* advan,
 											 const struct ADVANFUNCS* const advanfuncs)
 {

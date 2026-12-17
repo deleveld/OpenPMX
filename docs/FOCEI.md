@@ -44,9 +44,9 @@ Summed over the same records as Term 1. Terms 1 and 2 are computed together in
 `individual_fasteval()` and `individual_evaluate()` in `src/ievaluate.c`.
 `individual_fasteval()` is used inside the Stage 1 optimization callback;
 `individual_evaluate()` is used once at the final ETAs (which also fills `yhat`,
-`yhatvar` and `obs_logp`) and for the Jacobian evaluations in Term 5. Both advance the
-ADVAN over the individual's records and accumulate each sum separately, to avoid loss of
-precision when their magnitudes differ strongly.
+`yhatvar` and `obs_logp`) and for the Jacobian / Hessian evaluations in Term 5. Both
+advance the ADVAN over the individual's records and accumulate each sum separately, to
+avoid loss of precision when their magnitudes differ strongly.
 
 ### Prediction variance (yhatvar)
 
@@ -54,7 +54,7 @@ precision when their magnitudes differ strongly.
 around ERR = 0 for each SIGMA — the delta-method propagation of residual variance through
 the user's predict function:
 
-```
+```text
 yhatvar = Σ_j  (f(ERR_j = +√σⱼ) − f(ERR_j = −√σⱼ))² / 4
 ```
 
@@ -88,24 +88,45 @@ every individual that has observations.
 
 ### Term 5 — individual information matrix log-determinant
 
+`icov_lndet` is the log-determinant of the individual information matrix (i.e. of the
+inverse of the individual covariance matrix `icov`). After Stage 1 converges to the
+conditional mode η̂, it is computed in `stage1_thread()` (`src/stage1.c`).
+
+Two Hessian approximations are available, selected by `options->estimate.stage1.laplace`:
+
+- **FOCEI (default, `laplace == false`)** — Gauss-Newton approximation via the outer
+  product of the residual Jacobian (`stage1_focei_icov()`).
+- **Full Laplace (`laplace == true`)** — numerical second derivatives of the individual
+  objective (`stage1_laplace_icov()`).
+
+An optional post-refinement of the scalar `icov_lndet` (leaving the `icov` matrix
+itself unchanged) is available via `options->estimate.stage1.eigensample`
+(`stage1_icov_resample()`).
+
+In `stage1_thread()` the chosen calculation is repeated up to 4 times when Stage 1
+started from all-zero ETAs (or when `stage1_evaluate` is set), and once otherwise. It
+stops early when `icov_lndet` changes by less than 0.01 between repetitions. Individuals
+with no observations or no active ETAs have their ETAs and `icov` set to zero and
+`icov_lndet = 0`; if they have observations, Terms 1 and 2 are still evaluated at zero
+ETA.
+
+#### FOCEI path (`stage1_focei_icov`)
+
 `icov_lndet = log|J'J + Ω⁻¹|`
 
-The Laplace approximation term. After Stage 1 converges to the conditional mode η̂, it is
-computed by `stage1_individcov()` (`src/stage1.c`). There is a single implementation;
-`stage1.c` has no options to select a different Hessian approximation. Despite the
-name, `icov_lndet` is the log-determinant of the information matrix, i.e. of the
-inverse of the individual covariance matrix `icov`.
-
-1. Compute a numerical Jacobian `J` of the standardized residual `(yhat − DV) / √yhatvar`
-   with respect to each active (non-zero Omega) ETA by central differences. Each ETA `j`
-   is perturbed by `±step`, where `step = max(√icov[j,j], gradient_step)` and `icov` is
-   the individual's stored covariance matrix from the previous evaluation (if its
-   diagonal element is zero, `gradient_step` is used). The derivative is divided by
-   `above − below` (= 2·step). Rows of `J` are the EVID=0 records of the individual
-   (`nobs` rows). `yhatvar` is evaluated at each perturbed ETA, so the dependence of the
-   residual variance on η (eta-sigma interaction) enters through `J`.
+1. Compute a numerical Jacobian `J` of the standardized residual
+   `(yhat − DV) / √yhatvar` with respect to each active (non-zero Omega) ETA by central
+   differences (`jacobian_alloc()`). Each ETA `j` is perturbed by `±step`, where
+   `step = max(√icov[j,j], gradient_step)` and `icov` is the individual's stored
+   covariance matrix from the previous evaluation (if its diagonal element is zero,
+   `gradient_step` is used). The derivative is divided by `above − below` (= 2·step).
+   Rows of `J` are the EVID=0 records of the individual (`nobs` rows). `yhatvar` is
+   evaluated at each perturbed ETA, so the dependence of the residual variance on η
+   (eta-sigma interaction) enters through `J`.
    For records where `yhatvar` is zero at either perturbed point (discrete
-   observations), the derivative of the per-record `LOGP` (`−2·loglik`) is used instead.
+   observations), the derivative of the per-record `LOGP` (`−2·loglik`) is used instead,
+   scaled by an extra factor of ½:
+   `deriv = 0.5 · (logp₊ − logp₋) / (above − below)`.
 2. Form `J'J + Ω⁻¹` (the Gauss-Newton approximation to the Hessian) using the reduced
    inverse Omega stored in `nonzero->inversedata`.
 3. Cholesky-decompose `J'J + Ω⁻¹` (`gsl_linalg_cholesky_decomp1`). A copy of the matrix
@@ -118,21 +139,52 @@ inverse of the individual covariance matrix `icov`.
    back to the full-size `icov` of the individual. This `icov` is the one used for the
    step sizes in step 1 on the next evaluation.
 
-In `stage1_thread()` this calculation is repeated up to 4 times when Stage 1 started from
-all-zero ETAs (the step sizes depend on `icov`, which is not yet available), and once
-otherwise. It stops early when `icov_lndet` changes by less than 0.01 between
-repetitions. Individuals with no observations or no active ETAs have their ETAs and `icov`
-set to zero and `icov_lndet = 0`; if they have observations, Terms 1 and 2 are still
-evaluated at zero ETA.
+#### Full Laplace path (`stage1_laplace_icov`)
+
+Numerical second derivatives of the individual objective
+`f = obs_lndet + obs_min2ll + obs_logp + eta_min2ll` (Terms 1–3 including discrete
+observations) are formed by central differences.
+
+1. Step sizes per reduced ETA: `hstep[j] = max(0.2 · √icov[j,j], gradient_step)`.
+2. Diagonal entries of the Hessian matrix `R` are obtained from three-point second
+   differences: `R_jj = ½ · (f₊ − 2f₀ + f₋) / h²`.
+3. Off-diagonal entries use the four-point mixed difference:
+   `R_ij = ½ · (f₊₊ − f₊₋ − f₋₊ + f₋₋) / (4 · hi · hj)`.
+4. The matrix `R` is inverted by `matrix_eigen_clamp_invert()`: an eigen-decomposition
+   is performed, eigenvalues below `1e-8 · λ_max` are reflected/clamped to that floor,
+   and the inverse is reconstructed. `icov_lndet` is the log-determinant of the clamped
+   (positive-definite) information matrix. The resulting inverse is written back as the
+   reduced `icov`.
+
+#### Eigen-resample refinement (`stage1_icov_resample`)
+
+When `eigensample` is set, after the FOCEI or Laplace calculation the scalar
+`icov_lndet` is refined (the `icov` matrix itself is left unchanged):
+
+1. Eigen-decompose the current reduced covariance.
+2. For each eigenvector, evaluate the individual objective (Terms 1–3) at
+   `η̂ ± s · v`, where `s = max(√λ, gradient_step)`.
+3. Directional curvature `τ = Δf / s²` is averaged from the two sides, floored at
+   `1e-12`, and converted to a variance `1/τ`.
+4. `icov_lndet` is set to `−Σ log(var_new)`, i.e. the log-determinant of the information
+   matrix implied by the resampled directional variances.
 
 ---
 
 ## Hessian approximation
 
-The Hessian used in Term 5 is `J'J + Ω⁻¹` as described above. `J` is the derivative of
+### FOCEI (default)
+
+The Hessian used in Term 5 is `J'J + Ω⁻¹`. `J` is the derivative of
 `(f − DV) / √V` with `V` re-evaluated at each perturbed ETA, so the actual residuals
 (through DV) and the η-dependence of V both enter `J`. It is a Gauss-Newton
-approximation: second-derivative terms such as `(DV − f)·∂²f/∂η²` are dropped. 
+approximation: second-derivative terms such as `(DV − f)·∂²f/∂η²` are dropped.
+
+### Full Laplace (optional)
+
+When `stage1.laplace` is enabled, the full numerical Hessian of the individual
+objective (Terms 1–3) is used instead. The resulting matrix is made positive definite
+by eigenvalue clamping before inversion.
 
 ### Role of the Hessian in optimization
 
@@ -149,14 +201,15 @@ converges to, but not the mechanism by which it gets there.
 OpenPMX always computes FOCEI — there is no FOCE mode (the out file reports
 `optim FOCEI BOBYQA`). `yhatvar` is always evaluated at the current η, so the interaction
 between random effects and residual error is always included in the objective function.
+The optional full-Laplace and eigen-resample paths refine Term 5 but do not change the
+fact that residual variance depends on η.
 
 ---
 
 ## Optimization structure
 
 Estimation uses two nested BOBYQA optimization loops. Both use `npt = 2n+1`
-interpolation points and bounds of `±1e6` (the `±DBL_MAX` bounds are commented out in
-the source).
+interpolation points and bounds of `±100`.
 
 ### Stage 1 — inner loop (per individual)
 
@@ -228,10 +281,11 @@ later evaluations.
    parameters in more than `nsig` significant digits (smaller change than `nsig`
    digits), or until it falls below `1e-8`.
 4. **Fine refinement** (`refine()`) — BOBYQA restarted from the best model with `rho`
-   from `step_refine` to the final step size. The individual ETAs and `icov` matrices are
-   reset to zero at each restart (so Stage 1 does a full initial pass again). After each restart the number of significant digits shared between the
-   parameters before and after the restart (minimum over THETA, SIGMA and the lower
-   triangle of OMEGA) is reported. Restarts continue until one of:
+   from `step_refine` to the final step size. The individual ETAs are reset to zero at
+   each restart (so Stage 1 does a full initial pass again). After each restart the
+   number of significant digits shared between the parameters before and after the
+   restart (minimum over THETA, SIGMA and the lower triangle of OMEGA) is reported.
+   Restarts continue until one of:
    - the shared significant digits exceed the `nsig` option (converged),
    - `|Δobjfn| < dobjfn` between restarts (stalled),
    - BOBYQA reports an error, or
@@ -247,8 +301,8 @@ Population parameters are not optimized directly. Only non-fixed parameters are 
 in the order THETA, SIGMA, then the lower triangle of the non-fixed OMEGA (rows and
 columns that are non-zero and not `OMEGA_SAME`). The vector `x` is unbounded and is
 relative to an offset vector set by `encode_transform()`: the parameter is decoded from
-`x + offset`, so an all-zero `x` reproduces the current model. Step sizes (`rho`) are in
-encoded units.
+`x + offset` (scaled by `UPDATE_SCALE`, currently 1), so an all-zero `x` reproduces the
+current model. Step sizes (`rho`) are in encoded units.
 
 - **THETA**: mapped from its `[lower, upper]` bounds. The mapping is chosen at compile
   time: `ENCODE_SPECIAL` (default), `ENCODE_ATANH`, `ENCODE_LINEAR` or `ENCODE_NONMEM`
@@ -281,4 +335,3 @@ objective at the suggested point, and updates the model. `rho` shrinks from `rho
 
 Because it requires only function values, it is well-suited to the noisy, non-smooth
 FOCEI objective where numerical derivatives would be unreliable.
-

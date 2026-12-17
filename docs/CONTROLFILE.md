@@ -8,6 +8,8 @@ The `openpmx` script calls `openpmxtran` which reads the control file and genera
 analysis. The C-source code is then compiled, linked with `libopenpmx.a`, and the program is executed
 to perform the analysis and output the results.
 
+---
+
 ## General info
 
 * The control file is not fully parsed, but portions are passed 
@@ -72,7 +74,7 @@ The data file must end with a newline.
 
 ### Arguments
 
-```
+```c
 $DATA("data.csv")
 ```
 
@@ -120,7 +122,7 @@ Selects the method to advance the compartmental model over time and configures i
 
 ### Arguments
 
-```
+```c
 $ADVAN(method)
 ```
 
@@ -307,47 +309,70 @@ TOTAMT = TCITARGET(modelE50);
 Some models for the TCI controller are available in `openpmx_model.h`.
 
 #### `pmx_model_propofol_schnider();`
-	
-Schnider T, Minto C, Gambus P, Andresen C, Goodale D, Shafer S, Youngs E:
-The influence of method of administration and covariates on the pharmacokinetics
-of propofol in adult volunteers. Anesthesiology 1998; 88:1170–82 PMID: 9605675
+
+> [!NOTE]
+> **Reference**
+>
+> Schnider T, Minto C, Gambus P, Andresen C, Goodale D, Shafer S, Youngs E:
+> The influence of method of administration and covariates on the pharmacokinetics
+> of propofol in adult volunteers. Anesthesiology 1998; 88:1170–82 PMID: 9605675
+
 
 #### `pmx_model_propofol_eleveld();`
 
-Eleveld DJ, Colin P, Absalom AR, Struys MM. Pharmacokinetic–pharmacodynamic
-model for propofol for broad application in anaesthesia and sedation.
-British journal of anaesthesia. 2018 May 1;120(5):942-59.
+> [!NOTE]
+> **Reference**
+>
+> Eleveld DJ, Colin P, Absalom AR, Struys MM. Pharmacokinetic–pharmacodynamic
+> model for propofol for broad application in anaesthesia and sedation.
+> British journal of anaesthesia. 2018 May 1;120(5):942-59.
+
 
 #### `pmx_model_remifentanil_eleveld();`
 
-Eleveld DJ, Proost JH, Vereecke H, Absalom AR, Olofsen E, Vuyk J,
-Struys MM. An allometric model of remifentanil pharmacokinetics and
-pharmacodynamics. Anesthesiology. 2017 Jun 1;126(6):1005-18.
+> [!NOTE]
+> **Reference**
+>
+> Eleveld DJ, Proost JH, Vereecke H, Absalom AR, Olofsen E, Vuyk J,
+> Struys MM. An allometric model of remifentanil pharmacokinetics and
+> pharmacodynamics. Anesthesiology. 2017 Jun 1;126(6):1005-18.
+
 
 #### `pmx_model_remifentanil_minto();`
 
-Minto CF, Schnider TW, Egan TD, Youngs E, Lemmens HJ, Gambus PL,
-Billard V, Hoke JF, Moore KH, Hermann DJ, Muir KT. Influence of age
-and gender on the pharmacokinetics and pharmacodynamics of
-remifentanil: I. Model development. Anesthesiology. 1997 Jan 1;86(1):10-23.
+> [!NOTE]
+> **Reference**
+>
+> Minto CF, Schnider TW, Egan TD, Youngs E, Lemmens HJ, Gambus PL,
+> Billard V, Hoke JF, Moore KH, Hermann DJ, Muir KT. Influence of age
+> and gender on the pharmacokinetics and pharmacodynamics of
+> remifentanil: I. Model development. Anesthesiology. 1997 Jan 1;86(1):10-23.
+>
+> Minto CF, Schnider TW, Shafer SL. Pharmacokinetics and pharmacodynamics
+> of remifentanil: II. Model application. Anesthesiology. 1997 Jan
+> 1;86(1):24-33.
 
-Minto CF, Schnider TW, Shafer SL. Pharmacokinetics and pharmacodynamics
-of remifentanil: II. Model application. Anesthesiology. 1997 Jan
-1;86(1):24-33.
 
 #### `pmx_model_sufentanil_gepts();`
 
-Gepts E, Shafer SL, Camu F, Stanski DR, Woestenborghs R, Van Peer A,
-Heykants JJ. Linearity of pharmacokinetics and model estimation of
-sufentanil. Anesthesiology. 1995 Dec 1;83(6):1194-204. 
+> [!NOTE]
+> **Reference**
+>
+> Gepts E, Shafer SL, Camu F, Stanski DR, Woestenborghs R, Van Peer A,
+> Heykants JJ. Linearity of pharmacokinetics and model estimation of
+> sufentanil. Anesthesiology. 1995 Dec 1;83(6):1194-204.
+
 
 #### `pmx_model_remimazolam_eleveld();`
 
-Eleveld DJ, Colin PJ, Van den Berg JP, Koomen JV, Stoehr T, Struys MM. 
-Development and analysis of a remimazolam pharmacokinetics and 
-pharmacodynamics model with proposed dosing and concentrations for 
-anaesthesia and sedation. British Journal of Anaesthesia. 
-2025 Jul 1;135(1):206-17. 
+> [!NOTE]
+> **Reference**
+>
+> Eleveld DJ, Colin PJ, Van den Berg JP, Koomen JV, Stoehr T, Struys MM.
+> Development and analysis of a remimazolam pharmacokinetics and
+> pharmacodynamics model with proposed dosing and concentrations for
+> anaesthesia and sedation. British Journal of Anaesthesia.
+> 2025 Jul 1;135(1):206-17.
 
 ---
 
@@ -385,7 +410,7 @@ so they must be valid C language identifers.
 
 ### Arguments
 
-```
+```c
 $PREDICT(var1, var2, ...)
 ```
 
@@ -447,7 +472,7 @@ $THETA
 
 **NONMEM style:**
 
-```
+```text
 (lower, initial, upper)    // all three bounds
 (initial FIXED)            // or (initial FIX)
 ```
@@ -469,7 +494,7 @@ Specifies a diagonal block of the inter-individual variability (IIV) covariance 
 
 ### Arguments
 
-```
+```c
 $OMEGA(val1, val2, ...)
 ```
 
@@ -503,7 +528,7 @@ Specifies a full lower-triangular block of the omega matrix, allowing off-diagon
 
 ### Arguments
 
-```
+```c
 $OMEGABLOCK(val1, val2, val3, ...)
 ```
 
@@ -513,7 +538,7 @@ Lower-triangular elements listed row by row. For a block of dimension N, N*(N+1)
 
 Zero or negative values on the diagonal are treated as fixed and not optimized.
 
-```
+```text
 Row 1: val_11
 Row 2: val_21  val_22
 Row 3: val_31  val_32  val_33
@@ -546,7 +571,7 @@ in omega.
 
 ### Arguments
 
-```
+```c
 $OMEGASAME(n)
 ```
 
@@ -566,7 +591,7 @@ Specifies initial variances for the residual error terms.
 
 ### Arguments
 
-```
+```c
 $SIGMA(val1, val2, ...)
 ```
 
@@ -592,7 +617,7 @@ before the main function.
 The primary use is to define utility functions that may be 
 called in `$MAIN`.
 
-```
+```c
 $FUNCTIONS
 static void print_message(void)
 {
@@ -984,7 +1009,7 @@ The primary use is to provide a graphics configuration file for `graphics.R`.
 
 ### Arguments
 
-```
+```c
 $FILE("name")
 ```
 
@@ -992,7 +1017,7 @@ The `name` is used as the filename suffix: the file is written as
 `<controlfile>.<name>`. For example, with a control file named 
 `schnider.gr` and `$FILE("graphics")`, the output is `schnider.gr.graphics`.
 
-```
+```c
 $FILE("graphics")
 NAME    VALUE  TYPE     SETTING
 DVID    1      name     Concentration
