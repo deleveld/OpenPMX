@@ -42,8 +42,9 @@ A free-to-use install of a stable release is available at [OpenPMX online free](
  
 ### New features 0.1.8
 - Added several tutorials:
-	* covariance step in `docs/tutorials/covariance`
-	* covariate analysis in `docs/tutorials/covariate_analysis`
+	* Liklihood profiles in `docs/tutorials/profile`
+	* Covariance step in `docs/tutorials/covariance`
+	* Covariate analysis in `docs/tutorials/covariate_analysis`
 	* Simulating Target-Controlled-Infusion (TCI) dosing in `docs/tutorials/tci_simulation`
 - The OpenPMX binary is run under [firejail](https://firejail.wordpress.com/) if it is installed. This improves safety and is especially important for the sever target.
 - NPDE calculation via `npde();` and plotting added to graphics.R
