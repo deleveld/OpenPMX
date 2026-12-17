@@ -1,0 +1,26 @@
+$ADVAN(threecomp) 
+$IMODEL(V1, V2, V3, CL, Q2, Q3)
+	const double SIZE = WT/70.;
+	V1 = THETA(1) * SIZE * exp(ETA(1));
+	V2 = THETA(2) * SIZE * exp(ETA(2) + THETA(7)*(AGE-35.)); 
+	V3 = THETA(3) * SIZE * exp(ETA(3));
+	CL = THETA(4) * pow(SIZE, 0.75) * exp(ETA(4));
+	const double sizeV2 = V2/THETA(2);
+	Q2 = THETA(5) * pow(sizeV2, 0.75) * exp(ETA(5));
+	const double sizeV3 = V3/THETA(3);
+	Q3 = THETA(6) * pow(sizeV3, 0.75) * exp(ETA(6));
+$PREDICT()
+	const double IPRED = A(1)/V1;
+	Y = IPRED * (1. + ERR(1));
+$THETA
+	{   1,   2,   10,  ESTIMATE     },
+	{   5,   20,   50,  ESTIMATE     },
+	{   20,   100,   1000,  ESTIMATE     },
+	{   0.1,   2,   5,  ESTIMATE     },
+	{   0.1,   2,   5,  ESTIMATE     },
+	{   0.1,   1,   5,  ESTIMATE     },
+	{   -0.1,   0,   0.1,  ESTIMATE     },
+$OMEGA(0.1, 0.1, 0.1, 0.1, 0, 0.1)
+$SIGMA(0.1)
+$MAIN
+	estimate();
