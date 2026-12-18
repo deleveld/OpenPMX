@@ -83,52 +83,37 @@ const RECORD data[] = {
 
 int main(void)
 {
-	OPENPMX openpmx = (OPENPMX) {
-		.data = {
-			.writeable = 0,
-			.records = data,
-			.nrecords = ARRAYSIZE(data),
-			.recordfields = {
-				.size = sizeof(RECORD),
-				.field = { 
-					{ .name="ID", .offset=offsetof(RECORD, ID) },
-					{ .name="AMT", .offset=offsetof(RECORD, AMT) },
-					{ .name="TIME", .offset=offsetof(RECORD, TIME) },
-					{ .name="DV", .offset=offsetof(RECORD, DV) },
-					{ .name="BWT", .offset=offsetof(RECORD, BWT) },
-				},
+	DATACONFIG dataconfig = {
+		.writeable = 0,
+		.records = data,
+		.nrecords = ARRAYSIZE(data),
+		.recordfields = {
+			.size = sizeof(RECORD),
+			.field = { 
+				{ .name="ID", .offset=offsetof(RECORD, ID) },
+				{ .name="AMT", .offset=offsetof(RECORD, AMT) },
+				{ .name="TIME", .offset=offsetof(RECORD, TIME) },
+				{ .name="DV", .offset=offsetof(RECORD, DV) },
+				{ .name="BWT", .offset=offsetof(RECORD, BWT) },
 			},
 		},
-		.advan = {
-			.init = imodel_init,
-			.predict = imodel_predict,
-			.method = pmx_advan_pred,
-			.firstonly = true,
-		},
-		.theta = {	{          0.1,	      32.7707,	           50,	 ESTIMATE },
-					{       0.0001,	    0.0867683,	            1,	 ESTIMATE },
-					{       0.0001,	      1.51591,	            5,	 ESTIMATE },
-		},
-		.omega = {	
-			{ OMEGA_DIAG, 3, { 0, 0, 0 } }, 
-		},
-		.sigma = { 0, 0 },
+	};
+	ADVANCONFIG advanconfig = {
+		.init = imodel_init,
+		.predict = imodel_predict,
+		.method = pmx_advan_pred,
+		.firstonly = true,
 	};
 
 	/* advanfuncs and arguments needed to iterate */
-	let advanfuncs = advanfuncs_alloc(&openpmx.data, &openpmx.advan);
-	const double theta[] = { 
-		openpmx.theta[0].value,
-		openpmx.theta[1].value,
-		openpmx.theta[2].value,
-	};
+	let advanfuncs = advanfuncs_alloc(&dataconfig, &advanconfig);
 	double eta[OPENPMX_OMEGA_MAX] = { };
 	let popparam = (POPPARAM) { 
-		.theta = theta,
-		.ntheta = ARRAYSIZE(theta),
+		.theta = { 32.7707, 0.0867683, 1.51591 },
+		.ntheta = 3,
 		.eta = eta,
 		.nomega = 0,
-		.sigma = 0,
+		.sigma = { 0 },
 		.nsigma = 0,
 		.nstate = advanfuncs->nstate,
 	};
@@ -142,7 +127,7 @@ int main(void)
 	PREDICTVARS predictvars;
 
 	/* advance over individuals data */
-	let predict = openpmx.advan.predict;
+	let predict = advanconfig.predict;
 	forcount(i, ARRAYSIZE(data)) {
 		let ptr = &data[i];
 		let predictstate = advan_advance(advan, &imodel, ptr, &popparam);
