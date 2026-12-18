@@ -21,11 +21,7 @@ set -e
 extract_md() 
 {
 	dir=${1}
-	head=${2}
-	
-	echo '# ' $head
-	echo
-	find $dir -type f | sort |
+	find "$dir" -type f | sort |
 	while IFS= read -r f; do
 		awk -v file="$f" '
 			BEGIN {
@@ -46,6 +42,11 @@ extract_md()
 				line = $0
 				sub(/^[[:space:]]*\/\/\/[ ]?/, "", line)
 
+				if (line ~ /^[ \t]*```/)
+					fence = !fence
+				else if (!fence && line ~ /^#+[ \t]/)
+					line = "##" line
+
 				if (is_list_item(line))
 					in_list = 1
 				else if (line !~ /^[ \t]/ && line != "")
@@ -59,10 +60,13 @@ extract_md()
 			END {
 				flush()
 				if (found)
-					printf "\n# %s\n\n%s", file, out
+					printf "\n---\n\n## %s\n\n%s", file, out
 			}' "$f"
 	done
 }
 
-extract_md ../include "" >SOURCEDOCS.md
-extract_md ../src "" >>SOURCEDOCS.md
+{
+	echo '# Source reference'
+	extract_md ../include
+	extract_md ../src
+} >SOURCEDOCS.md

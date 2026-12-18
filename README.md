@@ -12,7 +12,7 @@ me know what are some essential features that might be needed. Suggestions are w
 that I'm smart enough to) implement them.
 
 It allows multi-threaded estimation, and doesnt share code with any other projects except for the open-source BOBYQA algorithm
-and needling linking to [GSL](https://www.gnu.org/software/gsl/). Right now it only compiles with [gcc](https://gcc.gnu.org/).
+and needing linking to [GSL](https://www.gnu.org/software/gsl/). Right now it only compiles with [gcc](https://gcc.gnu.org/).
 
 Douglas Eleveld
 
@@ -28,12 +28,12 @@ This repository contains the work-in-progress (WIP) development version and coul
 A free-to-use install of a stable release is available at [OpenPMX online free](https://openpmx.com).
 
 ### Features
-- First-order conditional estimation with interation (FOCEI) results similar to industry standard [NONMEM](https://www.iconplc.com/solutions/technologies/nonmem)
+- First-order conditional estimation with iteration (FOCEI) results similar to industry standard [NONMEM](https://www.iconplc.com/solutions/technologies/nonmem)
 - Code and simulate/estimate models using text files and C allows scripting and integration with other tools
 - System advancers for:
-	- Analytic models for common comparmental models
-	- Ordinary-Differential-Equation (ODE) solver for complex models
-	- Eigensystem solver for linear models of any topology
+	* Analytic models for common comparmental models
+	* Ordinary-Differential-Equation (ODE) solver for complex models
+	* Eigensystem solver for linear models of any topology
 - Utilize multi-core CPUs via [OpenMP](https://www.openmp.org/) or [pthreads](https://man7.org/linux/man-pages/man7/pthreads.7.html)
 - Estimation speed comparable with NONMEM
 - VPC, NPDE, CWRES, and IWRES calculation and graphics
@@ -42,11 +42,12 @@ A free-to-use install of a stable release is available at [OpenPMX online free](
  
 ### New features 0.1.8
 - Added several tutorials:
-	* Liklihood profiles in `docs/tutorials/profile`
+	* Estimation including Below-Limit-of-Quantification (BLQ) samples in `docs/tutorials/blq_samples`
+	* Likelihood profiles in `docs/tutorials/profile`
 	* Covariance step in `docs/tutorials/covariance`
 	* Covariate analysis in `docs/tutorials/covariate_analysis`
 	* Simulating Target-Controlled-Infusion (TCI) dosing in `docs/tutorials/tci_simulation`
-- The OpenPMX binary is run under [firejail](https://firejail.wordpress.com/) if it is installed. This improves safety and is especially important for the sever target.
+- The OpenPMX binary is run under [firejail](https://firejail.wordpress.com/) if it is installed. This improves safety and is especially important for the server target.
 - NPDE calculation via `npde();` and plotting added to graphics.R
 - VPC calculation via `vpc();` and plotting added to graphics.R
 - NPDE and VPC share previous simulation results
@@ -91,7 +92,7 @@ This library is distributed in the hope that it will be useful, but WITHOUT ANY 
 	2. Install [gcc](https://gcc.gnu.org), I used `pacman -S mingw-w64-x86_64-gcc`
 	3. Install [GSL](https://www.gnu.org/software/gsl/), I used `pacman -S mingw-w64-x86_64-gsl`
 * Windows WSL:
-	1. Install compiler and linker with `sudo apt-get install build-essentials`
+	1. Install compiler and linker with `sudo apt-get install build-essential`
 	2. Install [GSL](https://www.gnu.org/software/gsl/), with `sudo apt-get install libgsl-dev`
 
 ### Second, run install script:

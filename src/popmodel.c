@@ -126,6 +126,9 @@ POPMODEL popmodel_init(const THETATYPE* const theta,
 	}
 
 	/* initialize the omega matrix from the blocks */
+	forcount(i, OPENPMX_OMEGA_MAX) 
+		forcount(j, OPENPMX_OMEGA_MAX)
+			ret.omega[i][j] = NAN;
 	forcount(i, ret.nomega) 
 		forcount(j, ret.nomega)
 			ret.omega[i][j] = 0.;
@@ -215,6 +218,8 @@ POPMODEL popmodel_init(const THETATYPE* const theta,
 	/* make a copy of the sigma */
 	/* last non-zero sigma is the last one */
 	ret.nsigma = 0;
+	forcount(i, OPENPMX_SIGMA_MAX)
+		ret.sigma[i] = NAN;
 	forcount(i, OPENPMX_SIGMA_MAX) {
 		let v = sigma[i];
 		if (!isnan(v) && v != 0.)

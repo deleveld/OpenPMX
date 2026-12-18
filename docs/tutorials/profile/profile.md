@@ -65,7 +65,7 @@ Run the model and get the estimation results, which are the same as we
 found previously in the covariance step.
 
 ```console
-time 1.352 neval 541 objfn -3101.258252 nsig 3.0 nparam 13
+time 1.218 neval 541 objfn -3101.258252 nsig 3.0 nparam 13
 ```
 
 On generation, profiles are only added to the `.profile.iter` file. To

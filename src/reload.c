@@ -405,7 +405,8 @@ static int reload_popparam(OPENPMX* dest, const RELOADCONFIG* const args, POPMOD
 	char filename[PATH_MAX];
 	ERRCTX errctx = { 0 };
 
-	info(0, "OpenPMX %i.%i.%i hash %s\n", OPENPMX_VERSION_MAJOR, OPENPMX_VERSION_MINOR, OPENPMX_VERSION_RELEASE, OPENPMX_GITHASH);
+	if (!args->silent) 
+		info(0, "OpenPMX %i.%i.%i hash %s\n", OPENPMX_VERSION_MAJOR, OPENPMX_VERSION_MINOR, OPENPMX_VERSION_RELEASE, OPENPMX_GITHASH);
 
 	if (args->filename) 
 		snprintf(filename, sizeof(filename), "%s", args->filename);

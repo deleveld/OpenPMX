@@ -78,11 +78,11 @@ typedef struct {
 /* advan */
 /*---------------------------------------------------------------------*/
 typedef	struct {
-	const double* const theta;
+	double theta[OPENPMX_THETA_MAX];
 	const int ntheta;
 	const double* const eta;
 	const int nomega;
-	const double* const sigma;
+	double sigma[OPENPMX_SIGMA_MAX];
 	const int nsigma;
 	const int nstate;
 } POPPARAM;

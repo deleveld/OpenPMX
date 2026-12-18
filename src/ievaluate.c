@@ -590,19 +590,23 @@ IEVALUATE_ARGS ievaluate_args_init(const RECORD* const record,
 								   const int nsigma,
 								   FILE* logstream)
 {
+	var popparam = (POPPARAM) {
+		/* .theta after */
+		.ntheta = ntheta,
+		.eta = eta,
+		.nomega = nomega,
+		/* .sigma after */
+		.nsigma = nsigma,
+		.nstate = advanfuncs->nstate 
+	};
+	memcpy(popparam.theta, theta, ntheta * sizeof(double));
+	memcpy(popparam.sigma, sigma, nsigma * sizeof(double));
+	
 	return (IEVALUATE_ARGS) {
 		.record = record,
 		.nrecord = nrecord,
 		.advanfuncs = advanfuncs,
-		.popparam = { 
-			.theta = theta,
-			.ntheta = ntheta,
-			.eta = eta,
-			.nomega = nomega,
-			.sigma = sigma,
-			.nsigma = nsigma,
-			.nstate = advanfuncs->nstate 
-		},
+		.popparam = popparam,
 		.logstream = logstream,
 	};
 }

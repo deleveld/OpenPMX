@@ -176,7 +176,7 @@ $MAIN
 Run the model and the estimation results are:
 
 ```console
-time 1.562 neval 542 objfn -3101.150576 nsig 3.2 nparam 14
+time 1.556 neval 542 objfn -3101.150576 nsig 3.2 nparam 14
 ```
 
 The covariance step calculates the condition number of the correlation matrix.
@@ -268,7 +268,7 @@ $MAIN
 Run the model and the estimation results are:
 
 ```console
-time 1.903 neval 598 objfn -3106.164234 nsig 3.1 nparam 15
+time 1.823 neval 598 objfn -3106.164234 nsig 3.1 nparam 15
 ```
 
 The parameter limits are written to `sex_cl.gr.cov.limits`:
@@ -327,7 +327,7 @@ $OMEGA(0.1, 0.1, 0.1, 0.1, 0, 0.1)
 Run the model and the estimation results are:
 
 ```console
-time 1.232 neval 541 objfn -3101.258252 nsig 3.0 nparam 13
+time 1.240 neval 541 objfn -3101.258252 nsig 3.0 nparam 13
 ```
 
 Fixing OMEGA(5) to zero raises the objective function by only 0.108, and ΔAIC
@@ -384,7 +384,7 @@ block:
 Run the model and the estimation results are:
 
 ```console
-time 2.481 neval 990 objfn -3101.150338 nsig 3.2 nparam 15
+time 2.675 neval 990 objfn -3101.150338 nsig 3.2 nparam 15
 ```
 
 Note that the objective function is essentially unchanged, with a difference of only 0.000.
@@ -484,7 +484,7 @@ And also appending a THETA(8) line:
 Run the model and the estimation results are:
 
 ```console
-time 2.023 neval 732 objfn -3101.147124 nsig 2.8 nparam 15
+time 2.192 neval 732 objfn -3101.147124 nsig 2.8 nparam 15
 ```
 
 Note that the objective function is essentially unchanged, with a difference of only 0.003.
