@@ -16,10 +16,6 @@ target more quickly. After this the central compartment will also stabilise to t
 A purpose of the TCI simulation in OpenPMX is to extend the functionality of
 [PKPD Tools for Excel](https://pkpdtools.com/excel/).
 
-> [!NOTE]
-> We assume OpenPMX is installed and the working directory is
-> `docs/tutorial/tci_simulation`.
-
 ---
 
 ## Simulation overview

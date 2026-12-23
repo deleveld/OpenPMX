@@ -6,10 +6,6 @@ the objective-function values, and the diagnostic plots that guide the next
 decision.
 
 > [!NOTE]
-> We assume OpenPMX is installed and the working directory is
-> `docs/tutorial/covariate_analysis`.
-
-> [!NOTE]
 > **Reference**
 >
 > Schnider T, Minto C, Gambus P, et al. The influence of method of administration and covariates on the pharmacokinetics of propofol in adult volunteers. *Anesthesiology* 1998; 88:1170–82.
@@ -150,7 +146,7 @@ Run the model:
 Estimation results:
 
 ```console
-time 1.662 neval 536 objfn -3050.191149 nsig 3.1 nparam 13
+time 1.835 neval 723 objfn -3050.192295 nsig 3.1 nparam 13
 ```
 
 This gives you the base a priori model that other models are compared against.
@@ -183,14 +179,14 @@ Compartmental allometry is applied to the peripheral compartments like this:
 Run the model and the estimation results are:
 
 ```console
-time 1.753 neval 617 objfn -3076.525148 nsig 3.1 nparam 13
+time 2.328 neval 941 objfn -3076.524609 nsig 3.1 nparam 13
 ```
 
 Compared to the previous model `base_model.gr`:
 
 | ΔOBJFN | ΔAIC | Prev. Weight | Decision |
 |---:|---:|---:|:---:|
-| -26.334 | -26.334 | 1.913e-06 | accepted |
+| -26.332 | -26.332 | 1.915e-06 | accepted |
 
 With this model comparison, there is essentially no support for the previous
 model compared to the model with compartmental allometry. Based on this
@@ -227,14 +223,14 @@ $THETA
 Run the model and the estimation results are:
 
 ```console
-time 1.677 neval 542 objfn -3101.150576 nsig 3.2 nparam 14
+time 1.247 neval 439 objfn -3101.148234 nsig 3.2 nparam 14
 ```
 
 Compared to the previous model `compartmental_allometry.gr`:
 
 | ΔOBJFN | ΔAIC | Prev. Weight | Decision |
 |---:|---:|---:|:---:|
-| -24.625 | -22.625 | 1.222e-05 | accepted |
+| -24.624 | -22.624 | 1.223e-05 | accepted |
 
 With this model comparison, there is essentially no support for the previous
 model compared to the model with an Age effect on V2. Based on this
@@ -282,14 +278,14 @@ $THETA
 Run the model and the estimation results are:
 
 ```console
-time 1.631 neval 598 objfn -3106.164234 nsig 3.1 nparam 15
+time 1.751 neval 634 objfn -3106.164724 nsig 3.1 nparam 15
 ```
 
 Compared to the previous model `age_v2.gr`:
 
 | ΔOBJFN | ΔAIC | Prev. Weight | Decision |
 |---:|---:|---:|:---:|
-| -5.014 | -3.014 | 0.1814 | rejected |
+| -5.016 | -3.016 | 0.1812 | rejected |
 
 We find some, but not strong, evidence that sex affects CL, so we leave this covariate
 relationship out of the model.
@@ -300,9 +296,9 @@ relationship out of the model.
 
 | Step | Candidate Change | ΔOBJFN | ΔAIC | Decision |
 |:---:|:---|---:|---:|:---:|
-| 2 | Compartmental allometry | -26.334 | -26.334 | accepted |
-| 3 | Age effect on V2 | -24.625 | -22.625 | accepted |
-| 4 | Sex effect on CL | -5.014 | -3.014 | rejected |
+| 2 | Compartmental allometry | -26.332 | -26.332 | accepted |
+| 3 | Age effect on V2 | -24.624 | -22.624 | accepted |
+| 4 | Sex effect on CL | -5.016 | -3.016 | rejected |
 
 ---
 

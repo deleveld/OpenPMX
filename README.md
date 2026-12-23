@@ -31,9 +31,9 @@ A free-to-use install of a stable release is available at [OpenPMX online free](
 - First-order conditional estimation with iteration (FOCEI) results similar to industry standard [NONMEM](https://www.iconplc.com/solutions/technologies/nonmem)
 - Code and simulate/estimate models using text files and C allows scripting and integration with other tools
 - System advancers for:
-	* Analytic models for common comparmental models
-	* Ordinary-Differential-Equation (ODE) solver for complex models
-	* Eigensystem solver for linear models of any topology
+	* Analytic advancers for common comparmental models
+	* Ordinary-Differential-Equation (ODE) advancers for complex models
+	* Eigensystem solver advancers for linear models of any topology
 - Utilize multi-core CPUs via [OpenMP](https://www.openmp.org/) or [pthreads](https://man7.org/linux/man-pages/man7/pthreads.7.html)
 - Estimation speed comparable with NONMEM
 - VPC, NPDE, CWRES, and IWRES calculation and graphics
@@ -42,7 +42,8 @@ A free-to-use install of a stable release is available at [OpenPMX online free](
  
 ### New features 0.1.8
 - Added several tutorials:
-	* Estimation including Below-Limit-of-Quantification (BLQ) samples in `docs/tutorials/blq_samples`
+	* Examples of Eigensystem advancers is `docs/tutorials/eigensolver`
+	* Hamdling Below-Limit-of-Quantification (BLQ) samples in `docs/tutorials/blq_samples`
 	* Likelihood profiles in `docs/tutorials/profile`
 	* Covariance step in `docs/tutorials/covariance`
 	* Covariate analysis in `docs/tutorials/covariate_analysis`

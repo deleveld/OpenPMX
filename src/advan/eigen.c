@@ -265,6 +265,30 @@ static void eigen_decompose(ADVANCER_EIGEN* self,
 		exit(EXIT_FAILURE);
 	}
 
+	/* Estimate of how well-conditioned V is:
+	 * ratio of the smallest to largest |U_ii| after LU factorization.
+	 * A very small ratio indicates a near-defective eigensystem
+	 * (typical of high-order transit chains with nearly identical rates).
+	 * This does not require any GSL version-specific rcond helpers. */
+	{
+		double umax = 0.0, umin = GSL_POSINF;
+		forcount(i, n) {
+			let uii = fabs(gsl_matrix_get(&V_view.matrix, i, i));
+			if (uii > umax)
+				umax = uii;
+			if (uii < umin && uii > 0.0)
+				umin = uii;
+		}
+		let rdiag = (umax > 0.0) ? (umin / umax) : 0.0;
+		if (rdiag < 1e-10) {
+			fprintf(stderr, "warning: eigen ADVAN: eigenvector matrix is "
+					"ill-conditioned (min|U_ii|/max|U_ii| ≈ %g). "
+					"Results may be numerically unreliable "
+					"(common with near-identical transit rates).\n",
+					rdiag);
+		}
+	}
+	
 	status = gsl_linalg_LU_invert(&V_view.matrix, perm, self->Vinv_m);
 	if (status != GSL_SUCCESS) {
 		fprintf(stderr, "fatal: eigen ADVAN: matrix inversion failed "
@@ -284,7 +308,7 @@ static void eigen_decompose(ADVANCER_EIGEN* self,
 	/* 6. Verify reconstruction: S = V * diag(eigvals) * Vinv */
 	forcount(i, n) {
 		forcount(j, n) {
-			double sum = 0.;
+			var sum = 0.;
 			for (int k = 0; k < n; k++) {
 				/* V[i,k] * eigvals[k] * Vinv[k,j] (all row-major) */
 				sum += self->V[i * n + k] * self->eigvals[k]

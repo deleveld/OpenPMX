@@ -97,7 +97,7 @@ include:
   weakly supported by the data,
 - highly correlated random effects or residual structures.
 
-When the condition number exceeds roughly 10 000 the reported standard errors
+When the condition number exceeds roughly 10000 the reported standard errors
 and confidence limits become unreliable. In that situation OpenPMX also
 prints the near-null subspace of the $S$ and/or $R$ matrices (see the
 `.cov` file). The directions listed there identify exactly which parameters
@@ -176,31 +176,31 @@ $MAIN
 Run the model and the estimation results are:
 
 ```console
-time 1.556 neval 542 objfn -3101.150576 nsig 3.2 nparam 14
+time 1.315 neval 439 objfn -3101.148234 nsig 3.2 nparam 14
 ```
 
 The covariance step calculates the condition number of the correlation matrix.
-For this model it is 175.918. This number indicates
+For this model it is 162.364. This number indicates
 a well-defined parameter estimation.
 
 The parameter limits appear in `age_v2.gr.cov.limits`:
 
 ```console
          TYPE        INDEX                    LOWER                    VALUE                    UPPER                   DOBJFN
-        theta            1         4.04006566360008       5.4483629558702118       6.8566602481403436       6.6348966010212109
-        theta            2       24.663354513010624       29.184636108554013       33.705917704097395       6.6348966010212109
-        theta            3       196.89458286698991        259.6306647515047       322.36674663601951       6.6348966010212109
-        theta            4       1.8033821619315085       1.9525067681535704       2.1016313743756325       6.6348966010212109
-        theta            5       1.2945291570287425       1.6880129219832043       2.0814966869376659       6.6348966010212109
-        theta            6      0.77333378003493458      0.87548279702150633      0.97763181400807808       6.6348966010212109
-        theta            7    -0.026018082290940631    -0.016876904282740052   -0.0077357262745394728       6.6348966010212109
-        sigma            1      0.04296656749323665     0.052413211169310303     0.063936797034371953       6.6348966010212109
-        omega            1     0.011926839715105013     0.057412281761591404      0.27636575788788831       6.6348966010212109
-        omega            2    0.0033876422602844031     0.015049418455648151     0.066856231694957358       6.6348966010212109
-        omega            3     0.009274545500483837     0.030272294173461937     0.098809348067440059       6.6348966010212109
-        omega            4     0.010040522511031665     0.019849496577648743     0.039241236096347859       6.6348966010212109
-        omega            5   0.00059377104226266189     0.020144407977352428       0.6834236496472843       6.6348966010212109
-        omega            6    0.0043470865814086244     0.018674441817664676     0.080222643526998649       6.6348966010212109
+        theta            1       4.0547899895488086       5.4440433485784503       6.8332967076080928       6.6348966010212109
+        theta            2        24.66665602766383       29.158576374198756       33.650496720733678       6.6348966010212109
+        theta            3        197.9691688838642        259.4199536725435       320.87073846122274       6.6348966010212109
+        theta            4       1.8031191552879553       1.9518471697055542       2.1005751841231532       6.6348966010212109
+        theta            5       1.3088500902612477       1.6883833012131984       2.0679165121651488       6.6348966010212109
+        theta            6       0.7731615365824076      0.87484841242808209      0.97653528827375657       6.6348966010212109
+        theta            7    -0.025732577114024699    -0.016876702632351734   -0.0080208281506787826       6.6348966010212109
+        sigma            1     0.043042349401685852     0.052416928787694883     0.063833281912503204       6.6348966010212109
+        omega            1     0.012940712582199568     0.057745994169872437      0.25768286108554855       6.6348966010212109
+        omega            2    0.0035672394920357726     0.015246015474111673     0.065159905399063023       6.6348966010212109
+        omega            3    0.0090904601137136842     0.029906862969323253     0.098391109083309627       6.6348966010212109
+        omega            4    0.0099484595401126644     0.019716502249870246     0.039075442725752509       6.6348966010212109
+        omega            5   0.00075427255452701865      0.02028891230238811      0.54574432006494289       6.6348966010212109
+        omega            6    0.0044681361630486034     0.018896429265351757     0.079915881242260636       6.6348966010212109
 ```
 
 ### Reading the table
@@ -268,28 +268,28 @@ $MAIN
 Run the model and the estimation results are:
 
 ```console
-time 1.823 neval 598 objfn -3106.164234 nsig 3.1 nparam 15
+time 1.916 neval 634 objfn -3106.164724 nsig 3.1 nparam 15
 ```
 
 The parameter limits are written to `sex_cl.gr.cov.limits`:
 
 ```console
          TYPE        INDEX                    LOWER                    VALUE                    UPPER                   DOBJFN
-        theta            1       4.1605655317787278       5.4441742127522179       6.7277828937257089       6.6348966010212109
-        theta            2       24.724708922929214       29.120509453104031       33.516309983278845       6.6348966010212109
-        theta            3       198.75233592635104       260.53026288963645       322.30818985292183       6.6348966010212109
-        theta            4        1.640992650859888        1.839772930519221        2.038553210178554       6.6348966010212109
-        theta            5        1.276447517825418       1.6822068630187765       2.0879662082121349       6.6348966010212109
-        theta            6        0.771331596651323      0.87467680175931661      0.97802200686731022       6.6348966010212109
-        theta            7    -0.025990112476614202    -0.016670421415580103   -0.0073507303545460034       6.6348966010212109
-        theta            8     -0.01280857459636664      0.12841081251290531      0.26963019962217727       6.6348966010212109
-        sigma            1     0.042911813649507621     0.052400662431268077     0.063987727148121024       6.6348966010212109
-        omega            1      0.01284248261437488     0.058051618046296688      0.26240957134105936       6.6348966010212109
-        omega            2    0.0034374701172416576     0.015458803273361058     0.069520487595173597       6.6348966010212109
-        omega            3    0.0084184202816516059     0.029516376876926022      0.10348930972709874       6.6348966010212109
-        omega            4    0.0068801072486987178     0.015893404824505394     0.036714590017966273       6.6348966010212109
-        omega            5   0.00059285435132745018     0.020762621383066289      0.72713718931356908       6.6348966010212109
-        omega            6    0.0045617320902851602     0.018254038294808331     0.073044603995474772       6.6348966010212109
+        theta            1       4.1207711898630262       5.4408261629924235       6.7608811361218217       6.6348966010212109
+        theta            2        24.70649376506184        29.17402574272322       33.641557720384597       6.6348966010212109
+        theta            3        197.9590763312986       259.93281989326624       321.90656345523382       6.6348966010212109
+        theta            4       1.6451026735585481       1.8410535036129168       2.0370043336672854       6.6348966010212109
+        theta            5       1.3044659875929434       1.6865222063564678       2.0685784251199921       6.6348966010212109
+        theta            6      0.77182662099974264      0.87442404601029444      0.97702147102084635       6.6348966010212109
+        theta            7    -0.025751992285630118    -0.016785385831374275   -0.0078187793771184455       6.6348966010212109
+        theta            8    -0.009311438084903978      0.12798843823385075      0.26528831455260549       6.6348966010212109
+        sigma            1     0.042992109546035558     0.052498544825094424     0.064107047499058989       6.6348966010212109
+        omega            1     0.012874542236770989     0.057253368728688372      0.25460697324220205       6.6348966010212109
+        omega            2    0.0037653553208040281     0.015920051422433162     0.067310523363515284       6.6348966010212109
+        omega            3    0.0089356774972981622     0.029917395182757985      0.10016593982850693       6.6348966010212109
+        omega            4    0.0068208723557867494      0.01582430920110527     0.036712131327269429       6.6348966010212109
+        omega            5   0.00053850399927400617      0.01983086960571364      0.73028870695297032       6.6348966010212109
+        omega            6     0.004379046043247764     0.017964168892789432     0.073694444137271858       6.6348966010212109
 ```
 
 The interval for THETA(8) does not cross zero. A naive reading of the limits
@@ -298,9 +298,9 @@ However, it should be noted that:
 
 1. The lower limit lies very close to zero relative to the magnitude of
    the point estimate. The relationship, if real, is weak.
-2. Adding the term lowers the objective function by 5.014. This passes
+2. Adding the term lowers the objective function by 5.016. This passes
    the 5 % likelihood-ratio criterion (3.84) but not the 1 % criterion (6.63),
-   and ΔAIC is -3.014. The covariate analysis judged this evidence too weak
+   and ΔAIC is -3.016. The covariate analysis judged this evidence too weak
    and did not retain the term.
 
 This example illustrates the general principle that covariance-derived limits
@@ -327,11 +327,11 @@ $OMEGA(0.1, 0.1, 0.1, 0.1, 0, 0.1)
 Run the model and the estimation results are:
 
 ```console
-time 1.240 neval 541 objfn -3101.258252 nsig 3.0 nparam 13
+time 1.169 neval 512 objfn -3101.257768 nsig 3.3 nparam 13
 ```
 
-Fixing OMEGA(5) to zero raises the objective function by only 0.108, and ΔAIC
-(without OMEGA(5) minus with OMEGA(5)) is -2.108. The Akaike weight of the model that
+Fixing OMEGA(5) to zero raises the objective function by only 0.110, and ΔAIC
+(without OMEGA(5) minus with OMEGA(5)) is -2.110. The Akaike weight of the model that
 includes OMEGA(5) is 0.258.
 
 Burnham & Anderson's rule-of-thumb bands are rough benchmarks for
@@ -350,19 +350,19 @@ Examining this model further the parameter limits are written to `age_v2_remove_
 
 ```console
          TYPE        INDEX                    LOWER                    VALUE                    UPPER                   DOBJFN
-        theta            1       4.2007812827138284       5.4820659167541619       6.7633505507944953       6.6348966010212109
-        theta            2       24.629710393130726       29.029980540809603       33.430250688488478       6.6348966010212109
-        theta            3       205.07480967646862       254.77586866957583       304.47692766268295       6.6348966010212109
-        theta            4       1.8118547348985914       1.9578120857995227       2.1037694367004538       6.6348966010212109
-        theta            5       1.4364354500674876       1.7216901008678698       2.0069447516682519       6.6348966010212109
-        theta            6      0.77935711469131319       0.8814318826964731      0.98350665070163301       6.6348966010212109
-        theta            7    -0.025357654179641601    -0.018145386121382709    -0.010933118063123831       6.6348966010212109
-        sigma            1     0.044855265316896605     0.053479011574969385     0.063760734862008922       6.6348966010212109
-        omega            1     0.014863448048413278     0.057287907455280611      0.22080370112742109       6.6348966010212109
-        omega            2    0.0035091566666373068     0.017219097032642468     0.084492466648312656       6.6348966010212109
-        omega            3    0.0083373466936209409      0.02882677964567874     0.099669985581422316       6.6348966010212109
-        omega            4    0.0098316806052584707     0.019358102570703157     0.038115165675483467       6.6348966010212109
-        omega            6    0.0060118672723730327      0.02200893328428297     0.080572827437159489       6.6348966010212109
+        theta            1       4.2054463614979483       5.4786617343559998       6.7518771072140513       6.6348966010212109
+        theta            2       24.556528311474267       28.959508008074263       33.362487704674258       6.6348966010212109
+        theta            3       205.12167950551057       254.75851197442395       304.39534444333731       6.6348966010212109
+        theta            4       1.8117016250743425       1.9576075462062985       2.1035134673382543       6.6348966010212109
+        theta            5       1.4316788030957799       1.7178739296014911       2.0040690561072023       6.6348966010212109
+        theta            6      0.77963731333088104      0.88179311741912847      0.98394892150737601       6.6348966010212109
+        theta            7    -0.025320190827055916    -0.018070867628058956    -0.010821544429061997       6.6348966010212109
+        sigma            1     0.044831375755274801      0.05344890956458799     0.063722914711297457       6.6348966010212109
+        omega            1      0.01517225454666645     0.057823276797134962      0.22037142398805226       6.6348966010212109
+        omega            2    0.0035938982977353436      0.01741574371418262     0.084395301143946569       6.6348966010212109
+        omega            3    0.0085007878214053804     0.029137669845614476     0.099873543707819548       6.6348966010212109
+        omega            4    0.0098577685680527796     0.019416131405090367     0.038242545068615165       6.6348966010212109
+        omega            6    0.0060407018439847648     0.022077253775693598     0.080686838527170082       6.6348966010212109
 ```
 
 We can see that the remaining parameters are estimated to a good precision.
@@ -384,37 +384,37 @@ block:
 Run the model and the estimation results are:
 
 ```console
-time 2.675 neval 990 objfn -3101.150338 nsig 3.2 nparam 15
+time 1.986 neval 611 objfn -3101.150553 nsig 3.1 nparam 15
 ```
 
-Note that the objective function is essentially unchanged, with a difference of only 0.000.
+Note that the objective function is essentially unchanged, with a difference of only 0.002.
 This does not immediately identify the extra THETA as undetermined. However, examining the
 covariance limits:
 
 ```console
          TYPE        INDEX                    LOWER                    VALUE                    UPPER                   DOBJFN
-        theta            1       4.0355876171470095         5.44100387462613       6.8464201321052505       6.6348966010212109
-        theta            2       24.648324677855101       29.165853837166555       33.683382996478009       6.6348966010212109
-        theta            3       197.19851483870804       259.28385830641548       321.36920177412298       6.6348966010212109
-        theta            4       1.8033764924612137       1.9525411194732225       2.1017057464852313       6.6348966010212109
-        theta            5        1.302462086433642       1.6895788726829244       2.0766956589322065       6.6348966010212109
-        theta            6      0.77377396658119302      0.87566755847247668      0.97756115036376034       6.6348966010212109
-        theta            7    -0.025934362398920718    -0.016941038025437061   -0.0079477136519534031       6.6348966010212109
-        theta            8     -0.10000000000000001     0.016766701600486433      0.10000000000000001       6.6348966010212109
-        sigma            1     0.043024776360512058     0.052444400994623108     0.063926310101849682       6.6348966010212109
-        omega            1     0.011990134363516765     0.056939948875358776      0.27040212224757176       6.6348966010212109
-        omega            2    0.0032960940411054626     0.014858907524313328     0.066984476189898556       6.6348966010212109
-        omega            3    0.0091453510891482195     0.029986020803018033     0.098318963901338471       6.6348966010212109
-        omega            4      0.01005485534741085     0.019916796130514676      0.03945146443172156       6.6348966010212109
-        omega            5   0.00061270739341132943      0.01964769928984024      0.63004313565518477       6.6348966010212109
-        omega            6    0.0045009417119306495     0.018966758480301448     0.079925035753413337       6.6348966010212109
+        theta            1       4.0357151123882504       5.4416341273041571       6.8475531422200646       6.6348966010212109
+        theta            2       24.650677169054731       29.170341566441394       33.690005963828057       6.6348966010212109
+        theta            3       196.95099780927609       259.50845564149358       322.06591347371108       6.6348966010212109
+        theta            4       1.8029923194852502       1.9520671994333603       2.1011420793814706       6.6348966010212109
+        theta            5        1.302432010885259       1.6903756717059712       2.0783193325266831       6.6348966010212109
+        theta            6       0.7737125205088099      0.87553138430997568      0.97735024811114146       6.6348966010212109
+        theta            7     -0.02596871468715066    -0.016922854356617112   -0.0078769940260835641       6.6348966010212109
+        theta            8     -0.10000000000000001    -0.012449510901144697      0.10000000000000001       6.6348966010212109
+        sigma            1     0.043017458756919751     0.052452670759026543     0.063957350091310761       6.6348966010212109
+        omega            1     0.011931866138581571     0.056930742106837004      0.27163474339986848       6.6348966010212109
+        omega            2    0.0033464672706150994     0.014974473372300633      0.06700643832578862       6.6348966010212109
+        omega            3    0.0092319737849794158     0.030103374937721309     0.098160285519381774       6.6348966010212109
+        omega            4     0.010018998525804004     0.019834209754771744     0.039264989967119829       6.6348966010212109
+        omega            5    0.0005660319461400252     0.019444379245782045      0.66795502768366577       6.6348966010212109
+        omega            6    0.0043811938885681611      0.01878994228997001     0.080585781008607457       6.6348966010212109
 ```
 
 We can see that the confidence limits of `THETA(8)` match its upper and lower bounds.
 This indicates that the parameter is not identifiable from this data.
 
-Similarly, the condition number of the correlation matrix is 7.09901e+16.
-A condition number exceeding 10 000 indicates numerical issues in identifying a full-rank covariance.
+Similarly, the condition number of the correlation matrix is 1.32762e+16.
+A condition number exceeding 10000 indicates numerical issues in identifying a full-rank covariance.
 
 It is also possible to identify non-informative parameters by looking at the `.cov` output file.
 For this model, that run contains the text:
@@ -423,37 +423,37 @@ For this model, that run contains the text:
 S near-null subspace: 1 of 15 eigenvalue(s) in [0, 1e-07 x largest |eigenvalue|]
     PARAMETER NULLSPACE_CONTRIB
      THETA(8)            1
-   OMEGA(5,5)  1.09485e-29
-   OMEGA(1,1)  7.47914e-30
-   OMEGA(3,3)  6.46141e-30
-   OMEGA(6,6)  5.76957e-30
-   OMEGA(2,2)  5.10149e-30
-     THETA(1)  5.70711e-31
-     THETA(2)  4.18397e-31
-     THETA(5)  2.14878e-31
-   OMEGA(4,4)  1.90764e-31
-     THETA(3)  1.04953e-31
-     THETA(7)  3.01579e-32
-     THETA(4)  2.47318e-32
-     SIGMA(1)  1.67062e-32
-     THETA(6)  1.57992e-33
+   OMEGA(3,3)  4.12382e-29
+   OMEGA(1,1)  5.80309e-30
+   OMEGA(4,4)  5.51049e-30
+   OMEGA(2,2)  2.23799e-30
+   OMEGA(6,6)  1.56117e-30
+   OMEGA(5,5)   1.1057e-30
+     THETA(1)  8.45809e-31
+     THETA(5)  1.63921e-31
+     THETA(7)  6.51318e-32
+     THETA(6)  1.47267e-32
+     THETA(2)  1.18057e-32
+     THETA(3)  6.67438e-33
+     SIGMA(1)  2.54738e-33
+     THETA(4)  5.11101e-35
 R near-null subspace: 1 of 15 eigenvalue(s) in [0, 1e-05 x largest |eigenvalue|]
     PARAMETER NULLSPACE_CONTRIB
      THETA(8)            1
-   OMEGA(6,6)  1.04855e-20
-   OMEGA(2,2)   7.2797e-21
-   OMEGA(3,3)  3.77498e-21
-   OMEGA(5,5)  2.81445e-21
-     THETA(2)  2.18818e-21
-     THETA(5)  5.49937e-22
-   OMEGA(4,4)  3.54602e-22
-   OMEGA(1,1)  3.38384e-22
-     THETA(1)  1.22462e-22
-     THETA(3)  1.18224e-22
-     THETA(7)  1.84523e-23
-     THETA(4)  1.27384e-23
-     SIGMA(1)  8.60341e-24
-     THETA(6)  5.32755e-24
+   OMEGA(2,2)  2.49005e-21
+   OMEGA(1,1)  2.24048e-21
+     THETA(1)  1.56155e-21
+     THETA(2)  8.94256e-22
+   OMEGA(3,3)  7.10483e-22
+   OMEGA(5,5)  5.36129e-22
+     THETA(3)    3.704e-22
+   OMEGA(4,4)  2.39251e-22
+   OMEGA(6,6)   1.2557e-22
+     THETA(6)  3.45995e-23
+     SIGMA(1)  2.61567e-23
+     THETA(4)  1.34282e-23
+     THETA(5)  1.06836e-23
+     THETA(7)  2.54021e-24
 ```
 
 The listing shows every parameter. A NULLSPACE_CONTRIB near 1 marks a parameter
@@ -484,37 +484,37 @@ And also appending a THETA(8) line:
 Run the model and the estimation results are:
 
 ```console
-time 2.192 neval 732 objfn -3101.147124 nsig 2.8 nparam 15
+time 2.154 neval 753 objfn -3101.147716 nsig 3.7 nparam 15
 ```
 
-Note that the objective function is essentially unchanged, with a difference of only 0.003.
+Note that the objective function is essentially unchanged, with a difference of only 0.001.
 This does not immediately identify THETA(7) and THETA(8) as collinear. However, examining the
 covariance limits:
 
 ```console
          TYPE        INDEX                    LOWER                    VALUE                    UPPER                   DOBJFN
-        theta            1       3.9471990382236837       5.4451387808097129       6.9430785233957426       6.6348966010212109
-        theta            2       22.635422518349422       29.159167056235038       35.682911594120654       6.6348966010212109
-        theta            3       180.13410991351267       260.19508406917197       340.25605822483129       6.6348966010212109
-        theta            4       1.8070775926999256       1.9515052077295965       2.0959328227592673       6.6348966010212109
-        theta            5       0.9054187906569392       1.6847157600625362       2.4640127294681333       6.6348966010212109
-        theta            6      0.76199627878998577       0.8751864675118971      0.98837665623380855       6.6348966010212109
-        theta            7    -0.099999999915837731    0.0015635581966903372     0.099999999954970248       6.6348966010212109
-        theta            8    -0.099999999984602919    -0.018346205021382053     0.099999976313532468       6.6348966010212109
-        sigma            1     0.042651680072328432     0.052379067898340834     0.064324939820576271       6.6348966010212109
-        omega            1    0.0063773041307446238     0.058140882453628084      0.53006131481013496       6.6348966010212109
-        omega            2     3.92499431613825e-05     0.014902410706348778       5.6581443684535566       6.6348966010212109
-        omega            3     0.009124859962001193     0.030065165330065514     0.099060606966940662       6.6348966010212109
-        omega            4     0.010163993205829605     0.019920651632227435     0.039042958157917772       6.6348966010212109
-        omega            5   9.2585712140409124e-05     0.020714796684236085       4.6346546540408973       6.6348966010212109
-        omega            6    0.0041020625733705829      0.01878246339039601     0.086000865345574981       6.6348966010212109
+        theta            1       3.6790395864511867       5.4491238191725477       7.2192080518939088       6.6348966010212109
+        theta            2       18.342389021436851       29.158603057343054       39.974817093249257       6.6348966010212109
+        theta            3       150.80172296901583       260.02232292922986       369.24292288944383       6.6348966010212109
+        theta            4       1.8064884535324524       1.9520518325710201       2.0976152116095879       6.6348966010212109
+        theta            5      0.40119002557576988       1.6844556259726962       2.9677212263696222       6.6348966010212109
+        theta            6      0.73717159513321207      0.87522106505210528       1.0132705349709985       6.6348966010212109
+        theta            7     -0.10000000000000001     0.002956401558773164      0.10000000000000001       6.6348966010212109
+        theta            8     -0.10000000000000001    -0.019743900517143267      0.10000000000000001       6.6348966010212109
+        sigma            1     0.041873488593165156     0.052402370435477949     0.065578687601999169       6.6348966010212109
+        omega            1    0.0023224474101693204     0.057830864141232424       1.4400364170475897       6.6348966010212109
+        omega            2    1.439107331192361e-07     0.015036910161934728       1571.1730620589303       6.6348966010212109
+        omega            3    0.0088430706510642214     0.030320128596429897      0.10395825549504248       6.6348966010212109
+        omega            4    0.0096792006253649931     0.019851269949546051     0.040713374364516816       6.6348966010212109
+        omega            5   5.7370223919020214e-06     0.020757721874690244       75.105688629557832       6.6348966010212109
+        omega            6    0.0031304567006254654     0.018913340759406656      0.11426909645802208       6.6348966010212109
 ```
 
 We can see that the confidence limits of both `THETA(7)` and `THETA(8)` match their upper and lower bounds.
 This indicates that both parameters are not identifiable from this data.
 
-Similarly, the condition number of the correlation matrix is 3.13457e+10.
-A condition number exceeding 10 000 indicates numerical issues in identifying a full-rank covariance.
+Similarly, the condition number of the correlation matrix is 1.89391e+11.
+A condition number exceeding 10000 indicates numerical issues in identifying a full-rank covariance.
 
 It is also possible to identify non-informative parameters by looking at the `.cov` output file.
 For this model, that run contains the text:
@@ -522,21 +522,21 @@ For this model, that run contains the text:
 ```console
 S near-null subspace: 1 of 15 eigenvalue(s) in [0, 1e-07 x largest |eigenvalue|]
     PARAMETER NULLSPACE_CONTRIB
-     THETA(8)     0.500007
-     THETA(7)     0.499993
-   OMEGA(1,1)  1.00699e-08
-   OMEGA(6,6)  9.33577e-09
-   OMEGA(3,3)  6.51224e-09
-     THETA(2)  1.31482e-09
-   OMEGA(4,4)  7.97216e-10
-   OMEGA(2,2)  5.39435e-10
-   OMEGA(5,5)  5.04394e-10
-     THETA(4)  2.26273e-10
-     THETA(3)  1.71682e-10
-     THETA(6)  1.48028e-10
-     THETA(1)  1.25658e-10
-     THETA(5)  6.17569e-11
-     SIGMA(1)  1.80379e-12
+     THETA(7)     0.500007
+     THETA(8)     0.499993
+   OMEGA(6,6)  2.03716e-09
+   OMEGA(1,1)  1.99298e-09
+   OMEGA(2,2)  1.61955e-09
+   OMEGA(3,3)  1.26712e-09
+     THETA(1)  1.04401e-09
+     THETA(2)   5.4222e-10
+   OMEGA(4,4)  5.31675e-10
+     THETA(3)  2.21729e-10
+     THETA(4)  1.49707e-10
+     THETA(5)  3.42839e-11
+   OMEGA(5,5)  3.11331e-11
+     SIGMA(1)  1.72636e-11
+     THETA(6)  2.21955e-12
 ```
 
 THETA(7) and THETA(8) each have a NULLSPACE_CONTRIB of about 0.5. Each affects
@@ -561,7 +561,7 @@ the fit, but their difference does not, so only their sum is identified.
 
 - A low condition number and narrow limits that do not include zero (or a boundary) give high confidence that a parameter is both present and well estimated.
 - Wide limits that still exclude zero suggest a real but imprecise effect; richer data or a different parameterisation may help.
-- Limits that hit the declared lower/upper bounds, or a condition number >> 10 000, almost always signal non-identifiability. In that case the parameter (or a linear combination of parameters) should be removed or re-parameterised before any scientific conclusion is drawn.
+- Limits that hit the declared lower/upper bounds, or a condition number >> 10000, almost always signal non-identifiability. In that case the parameter (or a linear combination of parameters) should be removed or re-parameterised before any scientific conclusion is drawn.
 - When the covariance step and a formal likelihood-ratio (or AIC) test give conflicting answers, the formal test is more reliable because it does not rely on the local quadratic approximation.
 
 **Workflow recommendation**
