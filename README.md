@@ -42,6 +42,7 @@ A free-to-use install of a stable release is available at [OpenPMX online free](
  
 ### New features 0.1.8
 - Added several tutorials:
+	* Walk-through of converting a NONMEM control file to OpenPMX in  `docs/tutorials/nonmem_to_openpmx`
 	* Examples of Eigensystem advancers is `docs/tutorials/eigensolver`
 	* Hamdling Below-Limit-of-Quantification (BLQ) samples in `docs/tutorials/blq_samples`
 	* Likelihood profiles in `docs/tutorials/profile`
