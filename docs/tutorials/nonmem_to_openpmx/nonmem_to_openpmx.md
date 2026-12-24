@@ -109,14 +109,24 @@ $DATA("data.csv")
 
 If a referenced column does not exist in the header a compile-time error occurs.
 
+#### Transform-both-sides
+
 This can also be used for a transform-both-sides approach, here log-transforming the observations:
 
 ```c
 $DATA("data.csv")
-    if (EVID == 0) DV = log(DV);
+    if (EVID == 0)
+        DV = log(DV);
 ```
 
-The prediction in `$PREDICT` must be transformed the same way, e.g. `Y = log(IPRED) + ERR(1);`. Observations must be positive, and objective function values are not directly comparable with those from a fit on the untransformed scale.
+The prediction in `$PREDICT` must be transformed as well:
+
+```c
+Y = log(IPRED) + ERR(1);
+```
+
+Of course, observations must be positive. Objective function values are
+not directly comparable with those from a fit on the untransformed scale.
 
 ---
 
@@ -289,26 +299,17 @@ $THETA
     { 0.1,  0.5,     5,  ESTIMATE },
 ```
 
-**NONMEM-style form**
-
-```c
-$THETA
-    (2, 5, 15)
-    (0.1 FIXED)          // or FIX
-```
-
 - Each line describes one theta, matching `THETA(1)` … in `$IMODEL`.
-- NONMEM-style groups must be `(lower, init, upper)`, optionally with `FIXED`, or `(value FIXED)`. Bare values, `(init)` and `(lower, init)` are errors, as are commas between groups.
-- Parameters marked `FIXED` / `FIX` (or given with identical lower = upper = initial) are held constant and never optimised.
-- **Do not mix the two styles.** A `{` anywhere in the block makes the whole block C code.
+- Parameters marked `FIXED` instead of `ESTIMATE` (or given with identical lower = upper = initial) are held constant and never optimised.
 
 ---
 
 ## Step 7: `$OMEGA` and `$SIGMA`
 
-All values are **variances** (exactly as in NONMEM).
+All values are **variances** (same as in NONMEM).
 
-A diagonal value of **0 or negative** is treated as FIXED (never estimated).
+A diagonal value of **0 or negative** is treated as FIXED (never estimated), even within a fill-block omega.
+Off-diagonals cannot be FIXED.
 
 Multiple `$OMEGA*` blocks may appear; they define successive blocks of the overall omega matrix.
 
@@ -437,6 +438,7 @@ understand the source of the errors aor warnings.
 
 | File | Content |
 |---|---|
+| `<controlfile>.c` | C source code |
 | `<controlfile>.out` | Estimate run log, final estimates, messages |
 | `<controlfile>.ext` | Parameter history (one line per improvement) |
 | `<controlfile>.phi` | Individual ETAs and objective-function contributions |
