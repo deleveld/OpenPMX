@@ -1,26 +1,10 @@
-Hi everybody out there doing pharmacometrics,
-
-I have been writing some free model estimation software as a side project. It wont be a big professional thing like
-[NONMEM](https://www.iconplc.com/solutions/technologies/nonmem),
-[nlmixr2](https://nlmixr2.org/), or [Monolix](https://lixoft.com/products/monolix/).
-This has been brewing for a number of years and might be
-starting to get ready for broader use. I'd like feedback on what people like/dislike with the control, data, and table
-file structures. It somewhat resembles NONMEM due to practical reasons but it is written in C instead of FORTRAN.
-
-I made some examples but I dont really know if its practical right now or if further development is needed. People can let
-me know what are some essential features that might be needed. Suggestions are welcome but I cant promise that I will (or
-that I'm smart enough to) implement them.
-
-It allows multi-threaded estimation, and doesnt share code with any other projects except for the open-source BOBYQA algorithm
-and needing linking to [GSL](https://www.gnu.org/software/gsl/). Right now it only compiles with [gcc](https://gcc.gnu.org/).
-
-Douglas Eleveld
-
----
-
 # OpenPMX
 
 OpenPMX is a collection of numerical routines for estimation and simulation of mixed-effect pharmacokinetic and pharmacodynamic models.
+It is has a similar focus to [NONMEM](https://www.iconplc.com/solutions/technologies/nonmem) and is less complex than [nlmixr2](https://nlmixr2.org/), or [Monolix](https://lixoft.com/products/monolix/).
+
+There is a scientific publication [OpenPMX Software for Nonlinear Mixed‐Effect Models in Pharmacometrics: Precision Compared With NONMEM First‐Order Conditional Estimation](https://ascpt.onlinelibrary.wiley.com/doi/full/10.1002/psp4.70250) and
+presentations at [PAGE meeing 2026](https://www.page-meeting.org/2026-dubrovnik-croatia/) as a Software Demonstration. The [abstract](https://www.page-meeting.org/?abstract=12029) and [poster](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2026/2b14a953362545e2be8705f012440673.pdf) are available.
 
 If you just want to use the latest stable version then you should look at the [Releases](https://github.com/deleveld/OpenPMX/releases).
 This repository contains the work-in-progress (WIP) development version and could concievably be broken. 
@@ -28,23 +12,22 @@ This repository contains the work-in-progress (WIP) development version and coul
 A free-to-use install of a stable release is available at [OpenPMX online free](https://openpmx.com).
 
 ### Features
-- First-order conditional estimation with iteration (FOCEI) results similar to industry standard [NONMEM](https://www.iconplc.com/solutions/technologies/nonmem)
+- First-order conditional estimation with iteration (FOCEI) results similar to industry standard [NONMEM](https://www.iconplc.com/solutions/technologies/nonmem) for speed and accuracy.
 - Code and simulate/estimate models using text files and C allows scripting and integration with other tools
 - System advancers for:
 	* Analytic advancers for common comparmental models
 	* Ordinary-Differential-Equation (ODE) advancers for complex models
 	* Eigensystem solver advancers for linear models of any topology
 - Utilize multi-core CPUs via [OpenMP](https://www.openmp.org/) or [pthreads](https://man7.org/linux/man-pages/man7/pthreads.7.html)
-- Estimation speed comparable with NONMEM
 - VPC, NPDE, CWRES, and IWRES calculation and graphics
-- Limited project scope and complexity, focused on simulation and estimation
 - Few dependencies: [gcc](https://gcc.gnu.org/), [GSL](https://www.gnu.org/software/gsl/), graphics uses [R](https://www.r-project.org/)
+- Works on Linux and Windows, MacOS in development
  
 ### New features 0.1.8
 - Added several tutorials:
 	* Walk-through of converting a NONMEM control file to OpenPMX in  `docs/tutorials/nonmem_to_openpmx`
 	* Examples of Eigensystem advancers is `docs/tutorials/eigensolver`
-	* Hamdling Below-Limit-of-Quantification (BLQ) samples in `docs/tutorials/blq_samples`
+	* Handling Below-Limit-of-Quantification (BLQ) samples in `docs/tutorials/blq_samples`
 	* Likelihood profiles in `docs/tutorials/profile`
 	* Covariance step in `docs/tutorials/covariance`
 	* Covariate analysis in `docs/tutorials/covariate_analysis`
@@ -67,13 +50,9 @@ A free-to-use install of a stable release is available at [OpenPMX online free](
 	- The near-null space of S and R are examined to determine non-idenifiable parameters
 - Likelihood profiles via `profile()` to determine parameter limits. Uses bracketing to find the paramater value for a 
   delta objective function to a desired accuracy.  
-- Use BLQ estimates in model estimation using the `loglik_llq()` function within the `$PRED()` record
+- Use BLQ estimates in model estimation using the `loglik_llq()` function within the `$PREDICT()` section
 - Simulate Target-Controlled-Infusion (TCI) dosing on any model
 - Reload population models via `reload()` from previous (even incomplete) estimations
-
-### Presentations
-
-- [PAGE meeing 2026](https://www.page-meeting.org/2026-dubrovnik-croatia/) as a Software Demonstration. The [abstract](https://www.page-meeting.org/?abstract=12029) and [poster](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2026/2b14a953362545e2be8705f012440673.pdf) are available.
 
 ### License
 
@@ -83,9 +62,9 @@ The GNU General Public License does not permit this software to be redistributed
 
 This library is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
-# Install
+# Quick install
 
-### First, prepare for install:
+### Step 1: Prepare for install:
 
 * Ubuntu:
 	1. Install [GSL](https://www.gnu.org/software/gsl/) with `sudo apt-get install libgsl-dev`
@@ -97,7 +76,7 @@ This library is distributed in the hope that it will be useful, but WITHOUT ANY 
 	1. Install compiler and linker with `sudo apt-get install build-essential`
 	2. Install [GSL](https://www.gnu.org/software/gsl/), with `sudo apt-get install libgsl-dev`
 
-### Second, run install script:
+### Step 2: Run install script:
 
 Run `./install` or `./install openmp` or `./install singlethread`
 

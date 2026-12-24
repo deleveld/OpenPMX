@@ -1,4 +1,4 @@
-# Converting a NONMEM control file to OpenPMX (Expanded)
+# Converting a NONMEM control file to OpenPMX 
 
 OpenPMX control files keep the NONMEM block layout, but the code inside the blocks is **C language**, not Fortran-like.  
 The overall structure of your model carries over almost one-to-one; most of the work is small syntax changes.
@@ -9,23 +9,24 @@ The overall structure of your model carries over almost one-to-one; most of the 
 
 | NONMEM | OpenPMX | Notes / extra options |
 |---|---|---|
-| `$PROB` | free text before the first `$` | Preamble is completely ignored by the translator |
+| `$PROB` | free text before the first `$` | Preamble text is ignored |
 | `$INPUT` | not needed | Variable names come from the CSV header; must be valid C identifiers |
-| `$DATA` | `$DATA("file.csv")` | Optional; can also pass the file as the 2nd argument to `openpmx`. Supports per-record C preprocessing |
+| `$DATA` | `$DATA("file.csv")` | Optional if the file is the 2nd argument to `openpmx` (not both). Supports per-record C preprocessing |
 | `$SUBR ADVAN*` | `$ADVAN(method)` | Many more methods available (see Step 3) |
 | `$PK` | `$IMODEL(param, …)` | Parameters listed in the header become struct fields |
 | `$ERROR` | `$PREDICT(var, …)` | `Y` always available; extra vars appear in `.yhat` |
 | `$THETA` | `$THETA` | Two syntaxes accepted (C-struct or NONMEM-style) |
 | `$OMEGA` / `$OMEGABLOCK` | `$OMEGA` / `$OMEGABLOCK` / `$OMEGASAME` | Multiple blocks allowed; 0 or negative = FIXED |
 | `$SIGMA` | `$SIGMA` | Parentheses optional |
-| `$EST` / `$COV` / `$TABLE` … | `$MAIN` with function calls | `estimate()`, `covariance()`, `table()`, `vpc()`, `profile()`, `simulate()`, etc. |
+| `$EST` / `$COV` / `$TABLE` … | `$MAIN` with function calls | `estimate()`, `covariance()`, `table()`, `simulate()`, etc. |
 | `$DES` | `$DIFFEQN` | Required only for ODE advancers |
-| (none) | `$FUNCTIONS` | Arbitrary C helper functions |
-| (none) | `$FILE("name")` | Writes side-files (e.g. graphics config) |
 
 **General rules**
 
 - The control file **must end with a newline**.
+- `$ADVAN`, `$IMODEL` and `$MAIN` are **required**.
+- A block starts with `$` in the first column. Unknown blocks (including `$PROB`, `$INPUT`, `$PK`, `$ERROR`, `$SUBR`, `$EST`) are errors.
+- `$DATA`, `$ADVAN`, `$IMODEL`, `$PREDICT`, `$DIFFEQN`, `$THETA` and `$MAIN` may each appear only once.
 - Comments use C syntax (`//` or `/* … */`) and are stripped by `openpmxtran`.
 - Arrays such as `THETA()`, `ETA()` and `A()` are **1-based** inside user code (NONMEM-compatible macros). Internally OpenPMX uses 0-based arrays.
 - Portions of the control file are passed straight through to the C compiler; illegal syntax is reported by the compiler, not by OpenPMX itself.
@@ -45,8 +46,8 @@ Schnider propofol
 ```
 
 - There is no `$PROB` record.
-- Anything before the first `$` marker is treated as a preamble and **completely ignored**.
-- No comment markers are required.
+- Anything before the first line starting with `$` is a preamble and is ignored.
+- No comment markers are required, but comment stripping still applies: an unterminated `/*` is an error.
 - Useful place for a title, notes on the data, model history or version information.
 
 ---
@@ -66,17 +67,19 @@ $DATA("data.csv")
 ### Key differences and requirements
 
 - Variable names are taken **directly from the CSV header row**. `$INPUT` is therefore redundant.
-- Header names **must be valid C identifiers** (letters, digits, underscore; cannot start with a digit; no reserved words).
-- The data file may be whitespace- or comma-separated.
-- Values written as `.` become `NAN`.
-- Blank lines are an error.
-- The file **must end with a newline**.
+- Header names **must be valid C identifiers** (letters, digits, underscore) that do not start with a digit or underscore and are not C keywords.
+- Columns, `$IMODEL` parameters and `$PREDICT` variables share one namespace: names must be unique, and must clash with a reserved name within OpenPMX or the C language.
+- The data file is comma-separated if the header contains a comma, otherwise whitespace-separated.
+- Values must be finite numbers, `.` or `NA`; the last two become `NAN`.
+- Every row must have as many values as the header. Blank lines are skipped.
 - `IGNORE=@` (or any other IGNORE) is not needed
 - Alternatively the `$DATA` block can be omitted entirely and the filename passed as the second argument to the `openpmx` script:
 
   ```sh
   ./openpmx model.gr data.csv
   ```
+
+  Giving a filename in both places is an error. To keep preprocessing code while passing the file on the command line, use `$DATA()`.
 
 ### Recognized / special columns
 
@@ -92,7 +95,7 @@ $DATA("data.csv")
 | `CMT` | Compartment number | No |
 | any other | Covariates (e.g. `WT`, `AGE`) | No |
 
-All columns (standard and covariates) are available as writable `double` variables inside `$DATA`, `$IMODEL`, `$PREDICT` and `table()`.
+All columns are writable `double` variables inside `$DATA`, and read-only in `$IMODEL`, `$PREDICT` and `$DIFFEQN`. They can also be listed in `table()`.
 
 ### Preprocessing code inside `$DATA`
 
@@ -105,6 +108,15 @@ $DATA("data.csv")
 ```
 
 If a referenced column does not exist in the header a compile-time error occurs.
+
+This can also be used for a transform-both-sides approach, here log-transforming the observations:
+
+```c
+$DATA("data.csv")
+    if (EVID == 0) DV = log(DV);
+```
+
+The prediction in `$PREDICT` must be transformed the same way, e.g. `Y = log(IPRED) + ERR(1);`. Observations must be positive, and objective function values are not directly comparable with those from a fit on the untransformed scale.
 
 ---
 
@@ -137,7 +149,9 @@ $ADVAN(threecomp)
 
 There is **no `TRANS` keyword**. The analytical advancers look up the expected parameter names (`V1, V2, V3, CL, Q2, Q3` for `threecomp`, etc.) by name; order does not matter.
 
-### Options (C designated initialiser)
+### Advancer options
+
+Advancer options are given as C designated initialisers.
 
 ```c
 $ADVAN(threecomp)
@@ -193,13 +207,13 @@ $IMODEL(V1, V2, V3, CL, Q2, Q3)
 - The code in `$IMODEL` is executed for every record (or only the first record if `.firstonly = true` in `$ADVAN`).
 - All `$IMODEL` parameters are visible later in `$PREDICT` and in `table()`.
 
-### Available symbols (read-only)
+### Available symbols
 
 | Symbol | Meaning |
 |---|---|
-| `THETA(i)`, `ETA(i)`, `A(i)` | 1-based (NONMEM-compatible macros) |
-| All CSV column names | e.g. `WT`, `AGE` |
-| Previously declared `$IMODEL` parameters | |
+| `THETA(i)`, `ETA(i)`, `A(i)`, `SIGMA(i)` | 1-based, read-only |
+| All CSV column names | e.g. `WT`, `AGE` (read-only) |
+| `$IMODEL(…)` parameters | Assignable; each starts with its previously stored value |
 
 ### Special macros
 
@@ -210,6 +224,7 @@ $IMODEL(V1, V2, V3, CL, Q2, Q3)
 | `A_0(cmt, v)` | Initialise amount in compartment at time of first record |
 | `SYSMAT(…)` | System matrix for `eigen` advancers (row-major) |
 | `INITTIME(t)` | Override model start time |
+| `T` | Time of the current state (read-only), only differs from `TIME` from dataset when `INITTIME()` is used |
 
 ### C-language issues
 
@@ -231,8 +246,11 @@ $PREDICT(IPRED)
 ```
 
 - `$PREDICT` replaces `$ERROR`.
-- Variables listed in the header become fields of `PREDICTVARS` and appear as columns in the `.yhat` file.
+- `$PREDICT` is optional for translation, but without it `Y` is always `NAN`.
+- Variables listed in the header become fields of `PREDICTVARS` and appear as columns in the `.yhat` file. They start as `NAN`.
 - `Y` is **always** available and must be assigned the predicted observation (or `NAN` to skip a record). You never list `Y` in the header.
+- `loglik` is also available (initially 0) and is returned with `Y`.
+- `THETA(i)`, `ETA(i)`, `A(i)`, `SIGMA(i)`, the data columns and the `$IMODEL` parameters can be read.
 - `ERR(i)` / `EPS(i)` are the residual-error terms (they are zero during pure prediction). They can be non-zero after `simulate();`.
 - The classic NONMEM symbols `F`, `S1`…`S*` do **not** exist; all scaling must be written explicitly.
 - Multiple DVIDs are handled with ordinary `if` statements:
@@ -246,6 +264,12 @@ $PREDICT(IPRED, BPRED)
     if (DVID == 2)
         Y = BPRED + ERR(3);
 ```
+
+---
+
+### `$DES` becomes `$DIFFEQN`
+
+Assign derivatives with `DADT(i)`. `A(i)`, `T` (integration time, as in NONMEM `$DES`), `THETA(i)`, `ETA(i)`, `SIGMA(i)`, the data columns and the `$IMODEL` parameters can be read.
 
 ---
 
@@ -274,12 +298,19 @@ $THETA
 ```
 
 - Each line describes one theta, matching `THETA(1)` … in `$IMODEL`.
+- NONMEM-style groups must be `(lower, init, upper)`, optionally with `FIXED`, or `(value FIXED)`. Bare values, `(init)` and `(lower, init)` are errors, as are commas between groups.
 - Parameters marked `FIXED` / `FIX` (or given with identical lower = upper = initial) are held constant and never optimised.
-- You can mix the two styles inside the same block if desired.
+- **Do not mix the two styles.** A `{` anywhere in the block makes the whole block C code.
 
 ---
 
 ## Step 7: `$OMEGA` and `$SIGMA`
+
+All values are **variances** (exactly as in NONMEM).
+
+A diagonal value of **0 or negative** is treated as FIXED (never estimated).
+
+Multiple `$OMEGA*` blocks may appear; they define successive blocks of the overall omega matrix.
 
 ### Diagonal omega
 
@@ -287,7 +318,7 @@ $THETA
 $OMEGA(0.1, 0.1, 0.1, 0.1, 0.1, 0.1)
 ```
 
-Parentheses **are required** for `$OMEGA`; the bare NONMEM form `$OMEGA 0.1 0.1 …` fails to compile.
+Inside the parentheses, separate values with commas or whitespace.
 
 ### Full block omega (lower-triangular)
 
@@ -303,7 +334,7 @@ For a block of dimension *N* you must supply *N*(N+1)/2 values, listed row-by-ro
 ### Same-block (useful for inter-occasion variability)
 
 ```c
-$OMEGASAME(3)          // duplicates a previously defined 3×3 block
+$OMEGASAME(3)          // one positive integer: size of the block being repeated
 ```
 
 ### Sigma
@@ -312,12 +343,6 @@ $OMEGASAME(3)          // duplicates a previously defined 3×3 block
 $SIGMA(0.1)            // parentheses optional
 $SIGMA 0.1, 0.05
 ```
-
-### Common rule for `$OMEGA` and `$SIGMA`
-
-- A diagonal value of **0 or negative** is treated as FIXED (never estimated).
-- Multiple `$OMEGA*` blocks may appear; they define successive blocks of the overall omega matrix.
-- All values are **variances** (exactly as in NONMEM).
 
 ---
 
@@ -341,13 +366,11 @@ A global object `openpmx` of type `OPENPMX` is already initialised.
 | Call | Purpose | Typical NONMEM counterpart |
 |---|---|---|
 | `estimate(…)` | FOCEI population estimation | `$EST METHOD=COND INTER` |
-| `evaluate(…)` | Evaluate OFV + ETAs only (no outer optimisation) | |
+| `evaluate(…)` | Evaluate OFV + ETAs only (no outer optimisation) | $EST MAXEVAL=0 |
 | `covariance(…)` | Sandwich / R / S matrix + confidence limits | `$COV` |
 | `simulate(…)` | Monte-Carlo simulation of ETAs + residuals | `$SIM` |
 | `predict()` / `predict_pred()` | Individual / population predictions | |
 | `table("cols", …)` | Write custom tables | `$TABLE` |
-| `vpc(…)` / `vpc_clean()` | Prediction-corrected VPC | |
-| `profile(…)` / `profile_add()` / `profile_clean()` | Likelihood profiles | |
 | `reload(…)` | Warm-start from a previous `.ext` file | |
 | `npde()` | Normalised prediction distribution errors | |
 
@@ -384,64 +407,58 @@ $MAIN
     table("ID,TIME,DV,IPRED,CWRES", .filename="mytable.csv");
 ```
 
-### Parallelism
-
-```c
-openpmx.nthread = 0;     // default = number of CPU cores minus 1
-openpmx.nthread = -1;    // leave one core free
-```
-
 ### Additional post-estimation tools
 
 ```c
-// Robust sandwich estimator 
-covariance();
-
-// Likelihood-profile confidence limits (two-sided example)
-profile(.param.type=PARAM_THETA, .param.index=2,
-        .param.lower=0.5, .param.upper=2.0);
-
-// Prediction-corrected VPC
-vpc();
-vpc_clean();               // erase previous VPC data
 
 // Normalised prediction distribution errors
 npde();
 ```
-
-Results from `vpc()` and `profile()` accumulate across runs; the corresponding `*_clean()` functions erase them.
 
 ---
 
 ## Step 9: Run it
 
 ```sh
-./openpmx schnider.gr                 # or: openpmx schnider.gr data.csv
+./openpmx schnider.gr                 # with $DATA("file.csv")
+./openpmx schnider.gr data.csv        # without a filename in $DATA
 ```
 
 Pipeline performed by the `openpmx` script:
 
-1. `openpmxtran` reads the control file and data, generates C source.
+1. `openpmxtran` reads the control file and data, writes `<controlfile>.c`.
 2. The C program is compiled and linked against `libopenpmx.a`.
 3. Everything inside `$MAIN` is executed.
 
-If the program fails immediately, the most common cause is a missing final newline in the control file.
+Any compilation errors or warnings are printed. The generated C code remains available as `<controlfile>.c` and can be inspected to
+understand the source of the errors aor warnings.
 
 ### Standard output files
 
 | File | Content |
 |---|---|
-| `*.out` | Run log, final estimates, messages |
-| `*.ext` | Parameter history (one line per improvement) |
-| `*.phi` | Individual ETAs and objective-function contributions |
-| `*.yhat` | Predictions, residuals, compartment amounts |
-| `*.cov` / `*.cov.ext` | Covariance-step results (when requested) |
-| `*.profile.iter` | Likelihood-profile points |
-| `*.table.NNN.txt` | Tables written by `table()` without an explicit name |
+| `<controlfile>.out` | Estimate run log, final estimates, messages |
+| `<controlfile>.ext` | Parameter history (one line per improvement) |
+| `<controlfile>.phi` | Individual ETAs and objective-function contributions |
+| `<controlfile>.yhat` | Predictions, residuals, compartment amounts |
+| `<controlfile>.cov` / `*.cov.ext` | Covariance-step results (when requested) |
+| `<controlfile>.table.NNN.txt` | Tables written by `table()` without an explicit name |
 
 ---
 
-## Step 10: Post-run graphics
+## Advanced features
+
+These have no direct parallel in a NONMEM control file.
+
+### `$FUNCTIONS`: C helper functions
+
+The code is placed just before `main()`, after the model code, so its functions can be called from `$MAIN` but not from `$IMODEL`, `$PREDICT`, `$DIFFEQN` or `$DATA`. At most 10 blocks.
+
+### `$FILE`: side-files
+
+`$FILE("name")` writes the block content to `<controlfile>.name` during translation. The name must be a plain filename (no directories). Comments are stripped from the content too, so `//` and `/* … */` will not survive. At most 10 blocks.
+
+### Post-run graphics with `graphics.R`
 
 The supplied `graphics.R` script reads the standard tables and produces a conventional set of diagnostic plots.
 
@@ -457,13 +474,41 @@ DVID    2      name     Effect
 
 This produces `<controlfile>.graphics`, which `graphics.R` can pick up automatically.
 
+### TCI macros (`$IMODEL`)
+
+| Macro | Purpose |
+|---|---|
+| `TCIINIT(…)` | Configure TCI |
+| `TCITARGET(v)` | Set the TCI target |
+| `TCISTARTED()` | Whether TCI has started |
+
+### VPC and likelihood profiles (`$MAIN`)
+
+```c
+// Prediction-corrected VPC
+vpc();
+
+// Likelihood-profile confidence limits (two-sided example)
+profile(.param.type=PARAM_THETA, .param.index=2,
+        .param.lower=0.5, .param.upper=2.0);
+```
+
+Results from both accumulate across runs; `profile_clean()` erases profile results, and `profile_add()` is also available. Profile points are written to `<controlfile>.profile.iter`.
+
+### Parallelism (`$MAIN`)
+
+```c
+openpmx.nthread = 0;     // default = number of CPU cores minus 1
+openpmx.nthread = -1;    // leave one core free
+```
+
 ---
 
 ## Quick checklist for a clean conversion
 
-1. CSV header contains only valid C identifiers and ends with a newline.
+1. CSV header contains only valid, unique, non-reserved C identifiers.
 2. `$ADVAN` method matches the intended structure (or use `eigen` / `diffeqn_libgsl` for non-standard topologies).
 3. All statements inside `$IMODEL` / `$PREDICT` end with `;` and use C math functions (`exp`, `pow`, …).
 4. `$OMEGA` is always written with parentheses.
 5. The control file itself ends with a newline.
-6. After the first successful run, inspect `.out`, `.ext`, `.phi` and `.yhat` before adding covariance / VPC / profile steps.
+6. After the first successful run, inspect `.out`, `.ext`, `.phi` and `.yhat` before adding covariance or other analysis steps.

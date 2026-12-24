@@ -1,4 +1,4 @@
-# Liklihood profiles
+# Likelihood profiles
 
 After a model has been estimated, we can look at the covariance step to
 provide an estimate of the certainty associated with a parameter values.
@@ -65,7 +65,7 @@ Run the model and get the estimation results, which are the same as we
 found previously in the covariance step.
 
 ```console
-time 0.984 neval 512 objfn -3101.257768 nsig 3.3 nparam 13
+time 0.990 neval 512 objfn -3101.257768 nsig 3.3 nparam 13
 ```
 
 On generation, profiles are only added to the `.profile.iter` file. To
